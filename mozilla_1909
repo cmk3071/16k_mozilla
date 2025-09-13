@@ -1,0 +1,318 @@
+ocale/sidebar/sidebar.properties");
+        brandStringBundle = srGetStrBundle("chrome://global/locale/brand.properties");
+        if (stringBundle) {
+            sidebarName = brandStringBundle.GetStringFromName("sidebarName");
+            titleMessage = stringBundle.GetStringFromName("addPanelConfirmTitle");
+            dialogMessage = stringBundle.GetStringFromName("addPanelConfirmMessage");
+            if (aPersist)
+            {
+                var warning = stringBundle.GetStringFromName("persistentPanelWarning");
+                dialogMessage += "\n" + warning;
+            }
+            dialogMessage = dialogMessage.replace(/%title%/, aTitle);
+            dialogMessage = dialogMessage.replace(/%url%/, aContentURL);
+            dialogMessage = dialogMessage.replace(/#/g, "\n");
+            dialogMessage = dialogMessage.replace(/%name%/g, sidebarName);
+        }
+    }
+    catch (e) {
+        titleMessage = "Add Tab to Sidebar";
+        dialogMessage = "No string bundle.  Add the Tab '" + aTitle + "' to Sidebar?\n\n" + "Source: " + aContentURL;
+    }
+          
+    promptService = Components.classes["@mozilla.org/embedcomp/prompt-service;1"].getService();
+    promptService = promptService.QueryInterface(Components.interfaces.nsIPromptService);
+    var rv = promptService.confirm(this.window, titleMessage, dialogMessage);
+      
+    if (!rv)
+        return;
+
+    /* Now make some sidebar-ish assertions about it... */
+    this.datasource.Assert(panel_resource,
+                           this.rdf.GetResource(this.nc + "title"),
+                           this.rdf.GetLiteral(aTitle),
+                           true);
+    this.datasource.Assert(panel_resource,
+                           this.rdf.GetResource(this.nc + "content"),
+                           this.rdf.GetLiteral(aContentURL),
+                           true);
+    if (aCustomizeURL)
+        this.datasource.Assert(panel_resource,
+                               this.rdf.GetResource(this.nc + "customize"),
+                               this.rdf.GetLiteral(aCustomizeURL),
+                               true);
+    var persistValue = aPersist ? "true" : "false";
+    this.datasource.Assert(panel_resource,
+                           this.rdf.GetResource(this.nc + "persist"),
+                           this.rdf.GetLiteral(persistValue),
+                           true);
+        
+    container.AppendElement(panel_resource);
+
+    // Use an assertion to pass a "refresh" event to all the sidebars.
+    // They use observers to watch for this assertion (in sidebarOverlay.js).
+    this.datasource.Assert(this.rdf.GetResource(this.resource),
+                           this.rdf.GetResource(this.nc + "refresh"),
+                           this.rdf.GetLiteral("true"),
+                           true);
+    this.datasource.Unassert(this.rdf.GetResource(this.resource),
+                             this.rdf.GetResource(this.nc + "refresh"),
+                             this.rdf.GetLiteral("true"));
+
+    /* Write the modified panels out. */
+    this.datasource.QueryInterface(nsIRDFRemoteDataSource).Flush();
+
+}
+
+/* decorate prototype to provide ``class'' methods and property accessors */
+nsSidebar.prototype.addSearchEngine =
+function (engineURL, iconURL, suggestedTitle, suggestedCategory)
+{
+    debug("addSearchEngine(" + engineURL + ", " + iconURL + ", " +
+          suggestedCategory + ", " + suggestedTitle + ")");
+
+    if (!this.window)
+    {
+        debug ("no window object set, bailing out.");
+        throw Components.results.NS_ERROR_NOT_INITIALIZED;
+    }
+
+    try
+    {
+        // make sure using HTTP (for both engine as well as icon URLs)
+
+        if (engineURL.search(/^http:\/\//i) == -1)
+        {
+            debug ("must use HTTP to fetch search engine file");
+            throw Components.results.NS_ERROR_INVALID_ARG;
+        }
+
+        if (iconURL.search(/^http:\/\//i) == -1)
+        {
+            debug ("must use HTTP to fetch search icon file");
+            throw Components.results.NS_ERROR_INVALID_ARG;
+        }
+
+        // make sure engineURL refers to a .src file
+        if (engineURL.search(/\.src$/i) == -1)
+        {
+            debug ("engineURL doesn't reference a .src file");
+            throw Components.results.NS_ERROR_INVALID_ARG;
+        }
+
+        // make sure iconURL refers to a .gif/.jpg/.jpeg/.png file
+        if (iconURL.search(/\.(gif|jpg|jpeg|png)$/i) == -1)
+        {
+            debug ("iconURL doesn't reference a supported image file");
+            throw Components.results.NS_ERROR_INVALID_ARG;
+        }
+
+    }
+    catch(ex)
+    {
+        this.window.alert("Failed to add the search engine.\n");
+        throw Components.results.NS_ERROR_INVALID_ARG;
+    }
+
+    var titleMessage, dialogMessage;
+    try {
+        var stringBundle = srGetStrBundle("chrome://communicator/locale/sidebar/sidebar.properties");
+        var brandStringBundle = srGetStrBundle("chrome://global/locale/brand.properties");
+        if (stringBundle) {
+            sidebarName = brandStringBundle.GetStringFromName("sidebarName");            
+            titleMessage = stringBundle.GetStringFromName("addEngineConfirmTitle");
+            dialogMessage = stringBundle.GetStringFromName("addEngineConfirmMessage");
+            dialogMessage = dialogMessage.replace(/%title%/, suggestedTitle);
+            dialogMessage = dialogMessage.replace(/%category%/, suggestedCategory);
+            dialogMessage = dialogMessage.replace(/%url%/, engineURL);
+            dialogMessage = dialogMessage.replace(/#/g, "\n");
+            dialogMessage = dialogMessage.replace(/%name%/, sidebarName);
+        }
+    }
+    catch (e) {
+        titleMessage = "Add Search Engine";
+        dialogMessage = "Add the following search engine?\n\nName: " + suggestedTitle;
+        dialogMessage += "\nSearch Category: " + suggestedCategory;
+        dialogMessage += "\nSource: " + engineURL;
+    }
+          
+    var promptService = Components.classes["@mozilla.org/embedcomp/prompt-service;1"].getService();
+    promptService = promptService.QueryInterface(Components.interfaces.nsIPromptService);
+    var rv = promptService.confirm(this.window, titleMessage, dialogMessage);
+      
+    if (!rv)
+        return;
+
+    var internetSearch = Components.classes[NETSEARCH_CONTRACTID].getService();
+    if (internetSearch)    
+        internetSearch = internetSearch.QueryInterface(nsIInternetSearchService);
+    if (internetSearch)
+    {
+        internetSearch.AddSearchEngine(engineURL, iconURL, suggestedTitle,
+                                       suggestedCategory);
+    }
+}
+
+// property of nsIClassInfo
+nsSidebar.prototype.flags = nsIClassInfo.DOM_OBJECT;
+
+// property of nsIClassInfo
+nsSidebar.prototype.classDescription = "Sidebar";
+
+// method of nsIClassInfo
+nsSidebar.prototype.getInterfaces = function(count) {
+    var interfaceList = [nsISidebar, nsIClassInfo];
+    count.value = interfaceList.length;
+    return interfaceList;
+}
+
+// method of nsIClassInfo
+nsSidebar.prototype.getHelperForLanguage = function(count) {return null;}
+
+nsSidebar.prototype.QueryInterface =
+function (iid) {
+    if (!iid.equals(nsISidebar) && 
+        !iid.equals(nsIClassInfo) &&
+        !iid.equals(nsISupports))
+        throw Components.results.NS_ERROR_NO_INTERFACE;
+    return this;
+}
+
+var sidebarModule = new Object();
+
+sidebarModule.registerSelf =
+function (compMgr, fileSpec, location, type)
+{
+    debug("registering (all right -- a JavaScript module!)");
+    compMgr = compMgr.QueryInterface(Components.interfaces.nsIComponentRegistrar);
+
+    compMgr.registerFactoryLocation(SIDEBAR_CID, 
+                                    "Sidebar JS Component",
+                                    SIDEBAR_CONTRACTID, 
+                                    fileSpec, 
+                                    location,
+                                    type);
+}
+
+sidebarModule.getClassObject =
+function (compMgr, cid, iid) {
+    if (!cid.equals(SIDEBAR_CID))
+        throw Components.results.NS_ERROR_NO_INTERFACE;
+    
+    if (!iid.equals(Components.interfaces.nsIFactory))
+        throw Components.results.NS_ERROR_NOT_IMPLEMENTED;
+    
+    return sidebarFactory;
+}
+
+sidebarModule.canUnload =
+function(compMgr)
+{
+    debug("Unloading component.");
+    return true;
+}
+    
+/* factory object */
+var sidebarFactory = new Object();
+
+sidebarFactory.createInstance =
+function (outer, iid) {
+    debug("CI: " + iid);
+    if (outer != null)
+        throw Components.results.NS_ERROR_NO_AGGREGATION;
+
+    return (new nsSidebar()).QueryInterface(iid);
+}
+
+/* entrypoint */
+function NSGetModule(compMgr, fileSpec) {
+    return sidebarModule;
+}
+
+/* static functions */
+if (DEBUG)
+    debug = function (s) { dump("-*- sidebar component: " + s + "\n"); }
+else
+    debug = function (s) {}
+
+function getSidebarDatasourceURI(panels_file_id)
+{
+    try 
+    {
+        /* use the fileLocator to look in the profile directory 
+         * to find 'panels.rdf', which is the
+         * database of the user's currently selected panels. */
+        var directory_service = Components.classes[DIR_SERV_CONTRACTID].getService(Components.interfaces.nsIProperties);
+
+        /* if <profile>/panels.rdf doesn't exist, get will copy
+         *bin/defaults/profile/panels.rdf to <profile>/panels.rdf */
+        var sidebar_file = directory_service.get(panels_file_id, Components.interfaces.nsIFile);
+
+        if (!sidebar_file.exists())
+        {
+            /* this should not happen, as GetFileLocation() should copy
+             * defaults/panels.rdf to the users profile directory */
+            debug("sidebar file does not exist");
+            return null;
+        }
+
+        var io_service = Components.classes[IO_SERV_CONTRACTID].getService(Components.interfaces.nsIIOService);
+        var sidebar_uri = io_service.getURLSpecFromFile(sidebar_file);
+        debug("sidebar uri is " + sidebar_uri);
+        return sidebar_uri;
+    }
+    catch (ex)
+    {
+        /* this should not happen */
+        debug("caught " + ex + " getting sidebar datasource uri");
+        return null;
+    }
+}
+
+
+var strBundleService = null;
+function srGetStrBundle(path)
+{
+   var strBundle = null;
+   if (!strBundleService) {
+       try {
+          strBundleService =
+          Components.classes["@mozilla.org/intl/stringbundle;1"].getService(); 
+          strBundleService = 
+          strBundleService.QueryInterface(Components.interfaces.nsIStringBundleService);
+       } catch (ex) {
+          dump("\n--** strBundleService failed: " + ex + "\n");
+          return null;
+      }
+   }
+   strBundle = strBundleService.createBundle(path); 
+   if (!strBundle) {
+       dump("\n--** strBundle createInstance failed **--\n");
+   }
+   return strBundle;
+}
+
+
+                                                                      mozilla/components/related.xpt                                                                      100644    2600       0          267  7475734155  15407  0                                                                                                    ustar   pcs                             system                                                                                                                                                                                                                 XPCOM
+TypeLib
+    ·   "   q€        À      F           ‹´û`¬Ó½ù  dest          $                        nsISupports nsIRelatedLinksHandler   €   ?` @   C€   €URL URL                                                                                                                                                                                                                                                                                                                                          mozilla/components/libregviewer.so                                                                  100755    2600       0       140000  7475742761  16336  0                                                                                                    ustar   pcs                             system                                                                                                                                                                                                                 ƒ s¸÷<            P  
+                           À^U¾ÿ    U¾ÿ    ˜ÿÿ    ˜ÿÿ  ÿÿÿÿÿÿÿÿŠ˜ÿÿ  .dynamicpU¾ÿ  pU¾ÿ  €      p                              .liblistğU¾ÿ  ğU¾ÿ  À       ğ                             .rel.dyn°U¾ÿ  °U¾ÿ  à
+      °                           €  .conflicU¾ÿ  U¾ÿ  0                                    .msym   ÀU¾ÿ  ÀU¾ÿ  p      À                            0.dynstr 0U¾ÿ  0U¾ÿ  ğ      0                             .dynsym  :U¾ÿ   :U¾ÿ  @       :                           @  .hash   `MU¾ÿ  `MU¾ÿ  @      `M                             .text   0YU¾ÿ  0YU¾ÿ   E      0Y                              .init   0U¾ÿ  0U¾ÿ  @       0                             €.fini   pU¾ÿ  pU¾ÿ  P       p                             .got     
+˜ÿÿ   
+˜ÿÿ  P       ª                             .data     ˜ÿÿ    ˜ÿÿ  0                        À          @   .xdata   ˜ÿÿ   ˜ÿÿ  €       ¨                            @.pdata  0WU¾ÿ  0WU¾ÿ         0W              ?             €.rdata  0 ˜ÿÿ  0 ˜ÿÿ  p      0                              .rconst  TU¾ÿ   TU¾ÿ         T                             .sbss   p˜ÿÿ  p˜ÿÿ  p                        À             .bss    à˜ÿÿ  à˜ÿÿ  @                                   €   .comment                                                                p           
+  p             p    L       
+  p    K         p                           p    s¸÷<      p    ûwm4      p    U¾ÿ    p    	   ÿ    p       ÿ         `MU¾ÿ         0U¾ÿ          :U¾ÿ    p    ÀU¾ÿ  
+       î  ÿ            ÿ          
+˜ÿÿ    p    Í   ÿ    p      U¾ÿ    p        ÿ         à
+  ÿ            ÿ         °U¾ÿ         ‘   ÿ    p    	   ÿ  	  p    ğU¾ÿ            ÿ            ÿ            ÿ         $   ÿ         0   ÿ         D   ÿ         R   ÿ         `   ÿ         q   ÿ         0U¾ÿ         pU¾ÿ    p        ÿ              ÿ     Ú›÷<×s           @™÷<Êã>           C™÷<hZ¦¼        $   ?™÷<„fä#        0   8È‰İu>       D   û7b	›òL       R   8‘ÖØ±Z       `   â;U7Å¦Z`j       q   Ü7ó}n¿{                                  X˜ÿÿ    0000@˜ÿÿ    2000¨˜ÿÿ    ta 0X˜ÿÿ    0000 ˜ÿÿ     = .˜ÿÿ    
+		:˜˜ÿÿ    0000`˜ÿÿ    0, 0À˜ÿÿ    0000p˜ÿÿ    0010 ˜ÿÿ    t = Ğ˜ÿÿ    , 0x˜ÿÿ    0, 0Ğ˜ÿÿ    0000˜ÿÿ    03ffè˜ÿÿ    000,ğ˜ÿÿ    0030ø˜ÿÿ    vko. ˜ÿÿ     .teX˜ÿÿ    3ffb`˜ÿÿ    0000˜ÿÿ    fbfc˜ÿÿ    0000˜ÿÿ    		:s ˜ÿÿ    0000(˜ÿÿ    , 0x0˜ÿÿ    00008˜ÿÿ    m.so@˜ÿÿ    textH˜ÿÿ    fcc0P˜ÿÿ    0000X˜ÿÿ    :st `˜ÿÿ    0003h˜ÿÿ    0x00p˜ÿÿ    00:\X ˜ÿÿ    m.sox˜ÿÿ    .so è˜ÿÿ    0:\
+`˜ÿÿ    txmg ˜ÿÿ    0000€˜ÿÿ    ext ˆ˜ÿÿ    ca00˜ÿÿ    0000˜˜ÿÿ    st =(˜ÿÿ    0000 ˜ÿÿ    003f¨˜ÿÿ    x000°˜ÿÿ    0:\
+¸˜ÿÿ    .so À˜ÿÿ    ext ¸˜ÿÿ    0000Ø˜ÿÿ    0000à˜ÿÿ    st =è˜ÿÿ    003fğ˜ÿÿ    x000ø˜ÿÿ    0:\
+ ˜ÿÿ    o \
+h˜ÿÿ    x000˜ÿÿ    0000 ˜ÿÿ    0001(˜ÿÿ     = .0˜ÿÿ    3fff8˜ÿÿ    0000@˜ÿÿ    \
+
+lˆ ˜ÿÿ    :st Ø˜ÿÿ    nectè˜ÿÿ    = .tø˜ÿÿ    ffbf˜ÿÿ    t 0x°˜ÿÿ    0000x ˜ÿÿ    text˜˜ÿÿ    so \ ˜ÿÿ    1000(˜ÿÿ    aderˆ˜ÿÿ    .datH˜ÿÿ    = .t˜ÿÿ    t = p˜ÿÿ    0, 0P˜ÿÿ    
+		:À˜ÿÿ    		:s ˜ÿÿ    3ffb@ ˜ÿÿ     0x0Ğ˜ÿÿ    biliĞ˜ÿÿ    c800è˜ÿÿ    datağ˜ÿÿ    fe90ø˜ÿÿ    a 0x˜ÿÿ    0000à˜ÿÿ     0x0 ˜ÿÿ    00:\(˜ÿÿ    ta 08˜ÿÿ    0000@˜ÿÿ    :\
+	`˜ÿÿ     0x0˜ÿÿ    00:\È ˜ÿÿ    0x00ø˜ÿÿ    0x00ˆ˜ÿÿ     .te˜ÿÿ    fbfc°˜ÿÿ    0000à˜ÿÿ    0003° ˜ÿÿ    0003À˜ÿÿ    comp ˜ÿÿ    03ff0˜ÿÿ    :\
+	8˜ÿÿ  ‘   0x0@˜ÿÿ  ’  000,H˜ÿÿ  “  0010P˜ÿÿ  ”  gvieX˜ÿÿ  •  st =`˜ÿÿ  –  003fh˜ÿÿ  —  x000p˜ÿÿ  ˜  0:\
+x˜ÿÿ  ™  a 0x€˜ÿÿ  š  0000ˆ˜ÿÿ  ›  0001

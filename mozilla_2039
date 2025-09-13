@@ -1,0 +1,313 @@
+                        throw Components.Exception('Error parsing response');
+
+                    continue;
+                }
+            
+                endTag = this._buff.indexOf('>');
+                if (endTag > -1) {
+                    var tag = this._buff.slice(1, endTag);
+                    this._buff = this._buff.slice(endTag + 1);
+                    tag = tag.replace(/[ \t\n]+.*?(\/?)$/, '$1');
+
+                    // XML-RPC tags are pretty simple.
+                    if (/[^a-zA-Z0-9.\/]/.test(tag))
+                        throw Components.Exception('Error parsing response');
+
+                    // Determine start and/or end tag.
+                    if (tag.charAt(tag.length - 1) == '/') {
+                        this._docHandler.startElement(tag.slice(0, -1));
+                        this._docHandler.endElement(tag.slice(0, -1));
+                    } else if (tag.charAt(0) == '/') {
+                        this._docHandler.endElement(tag.slice(1));
+                    } else {
+                        this._docHandler.startElement(tag);
+                    }
+                    this._killLeadingWS = true; 
+                } else {
+                    // No end tag. Check for window size to avoid an endless
+                    // loop here.. hackish, I know, but if we get here this is
+                    // not a XML-RPC request..
+                    if (this._buff.length >= this._bufferSize)
+                        throw Components.Exception('Error parsing response');
+                    // If we get here and all what is to be read has
+                    // been readinto the buffer, we have an incomplete stream.
+                    if (!this._maxAvailable())
+                        throw Components.Exception('Error parsing response');
+                }
+            } else {
+                if (this._killLeadingWS) {
+                    this._buff = this._buff.replace(/^[ \t\n]*/, '');
+                    if (this._buff) this._killLeadingWS = false;
+                } else {
+                    // prepend supposed trailing whitespace to the front.
+                    this._buff = this._trailingWS + this._buff;
+                    this._trailingWS = '';
+                }
+
+                // store trailing whitespace, and only hand it over
+                // the next time round. Unless we hit a tag, then we kill it
+                if (this._buff) {
+                    this._trailingWS = this._buff.match(/[ \t\n]*$/);
+                    this._buff = this._buff.replace(/[ \t\n]*$/, '');
+                }
+
+                if (this._buff) this._docHandler.characters(this._buff);
+
+                this._buff = '';
+            }
+        }
+    }
+};
+                
+
+/* The PushbackInputStream class constructor */
+function PushbackInputStream(stream) {
+    this._stream = stream;
+}
+
+/* The PushbackInputStream class def */
+PushbackInputStream.prototype = {
+    _stream: null,
+    _read_characters: '',
+
+    available: function() {
+        return this._read_characters.length + this._stream.available();
+    },
+
+    read: function(length) {
+        var read;
+        if (this._read_characters.length >= length) {
+            read = this._read_characters.slice(0, length);
+            this._read_characters = this._read_characters.slice(length);
+            return read;
+        } else {
+            read = this._read_characters;
+            this._read_characters = '';
+            return read + this._stream.read(length - read.length);
+        }
+    },
+
+    unread: function(chars) { 
+        this._read_characters = chars + this._read_characters;
+    }
+};
+            
+/*
+ * Objects
+ */
+
+/* nsXmlRpcClient Module (for XPCOM registration) */
+var nsXmlRpcClientModule = {
+    registerSelf: function(compMgr, fileSpec, location, type) {
+        compMgr = compMgr.QueryInterface(Components.interfaces.nsIComponentRegistrar);
+
+        compMgr.registerFactoryLocation(XMLRPCCLIENT_CID, 
+                                        'XML-RPC Client JS component', 
+                                        XMLRPCCLIENT_CONTRACTID, 
+                                        fileSpec,
+                                        location, 
+                                        type);
+        compMgr.registerFactoryLocation(XMLRPCFAULT_CID, 
+                                        'XML-RPC Fault JS component', 
+                                        XMLRPCFAULT_CONTRACTID, 
+                                        fileSpec,
+                                        location, 
+                                        type);
+    },
+
+    getClassObject: function(compMgr, cid, iid) {
+        if (!cid.equals(XMLRPCCLIENT_CID) && !cid.equals(XMLRPCFAULT_CID))
+            throw Components.results.NS_ERROR_NO_INTERFACE;
+
+        if (!iid.equals(Components.interfaces.nsIFactory))
+            throw Components.results.NS_ERROR_NOT_IMPLEMENTED;
+
+        if (cid.equals(XMLRPCCLIENT_CID))
+            return nsXmlRpcClientFactory
+        else return nsXmlRpcFaultFactory;
+    },
+
+    canUnload: function(compMgr) { return true; }
+};
+
+/* nsXmlRpcClient Class Factory */
+var nsXmlRpcClientFactory = {
+    createInstance: function(outer, iid) {
+        if (outer != null)
+            throw Components.results.NS_ERROR_NO_AGGREGATION;
+    
+        if (!iid.equals(XMLRPCCLIENT_IID) &&
+            !iid.equals(Components.interfaces.nsISupports))
+            throw Components.results.NS_ERROR_INVALID_ARG;
+
+        return new nsXmlRpcClient();
+    }
+}
+
+/* nsXmlRpcFault Class Factory */
+var nsXmlRpcFaultFactory = {
+    createInstance: function(outer, iid) {
+        if (outer != null)
+            throw Components.results.NS_ERROR_NO_AGGREGATION;
+
+        if (!iid.equals(XMLRPCFAULT_IID) &&
+            !iid.equals(Components.interfaces.nsISupports))
+            throw Components.results.NS_ERROR_INVALID_ARG;
+
+        return new nsXmlRpcFault();
+    }
+}
+
+/*
+ * Functions
+ */
+
+/* module initialisation */
+function NSGetModule(comMgr, fileSpec) { return nsXmlRpcClientModule; }
+
+/* Create an instance of the given ContractID, with given interface */
+function createInstance(contractId, intf) {
+    return Components.classes[contractId]
+        .createInstance(Components.interfaces[intf]);
+}
+
+/* Get a pointer to a service indicated by the ContractID, with given interface */
+function getService(contractId, intf) {
+    return Components.classes[contractId].getService(Components.interfaces[intf]);
+}
+
+/* Convert an inputstream to a scriptable inputstream */
+function toScriptableStream(input) {
+    var SIStream = Components.Constructor(
+        '@mozilla.org/scriptableinputstream;1',
+        'nsIScriptableInputStream', 'init');
+    return new SIStream(input);
+}
+
+/* format a Date object into a iso8601 datetime string, UTC time */
+function iso8601Format(date) {
+    var datetime = date.getUTCFullYear();
+    var month = String(date.getUTCMonth() + 1);
+    datetime += (month.length == 1 ?  '0' + month : month);
+    var day = date.getUTCDate();
+    datetime += (day < 10 ? '0' + day : day);
+
+    datetime += 'T';
+
+    var hour = date.getUTCHours();
+    datetime += (hour < 10 ? '0' + hour : hour) + ':';
+    var minutes = date.getUTCMinutes();
+    datetime += (minutes < 10 ? '0' + minutes : minutes) + ':';
+    var seconds = date.getUTCSeconds();
+    datetime += (seconds < 10 ? '0' + seconds : seconds);
+
+    return datetime;
+}
+
+/* Convert a stream to Base64, writing it away to a string writer */
+const BASE64CHUNK = 255; // Has to be devidable by 3!!
+function streamToBase64(stream, writer) {
+    while (stream.available()) {
+        var data = [];
+        while (data.length < BASE64CHUNK && stream.available()) {
+            var d = stream.read(1).charCodeAt(0);
+            // reading a 0 results in NaN, compensate.
+            data = data.concat(isNaN(d) ? 0 : d);
+        }
+        writer.write(toBase64(data));
+    }
+}
+
+/* Convert data (an array of integers) to a Base64 string. */
+const toBase64Table = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' +
+    '0123456789+/';
+const base64Pad = '=';
+function toBase64(data) {
+    var result = '';
+    var length = data.length;
+    var i;
+    // Convert every three bytes to 4 ascii characters.
+    for (i = 0; i < (length - 2); i += 3) {
+        result += toBase64Table[data[i] >> 2];
+        result += toBase64Table[((data[i] & 0x03) << 4) + (data[i+1] >> 4)];
+        result += toBase64Table[((data[i+1] & 0x0f) << 2) + (data[i+2] >> 6)];
+        result += toBase64Table[data[i+2] & 0x3f];
+    }
+
+    // Convert the remaining 1 or 2 bytes, pad out to 4 characters.
+    if (length%3) {
+        i = length - (length%3);
+        result += toBase64Table[data[i] >> 2];
+        if ((length%3) == 2) {
+            result += toBase64Table[((data[i] & 0x03) << 4) + (data[i+1] >> 4)];
+            result += toBase64Table[(data[i+1] & 0x0f) << 2];
+            result += base64Pad;
+        } else {
+            result += toBase64Table[(data[i] & 0x03) << 4];
+            result += base64Pad + base64Pad;
+        }
+    }
+
+    return result;
+}
+
+/* Convert Base64 data to a string */
+const toBinaryTable = [
+    -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1,
+    -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,-1,
+    -1,-1,-1,-1, -1,-1,-1,-1, -1,-1,-1,62, -1,-1,-1,63,
+    52,53,54,55, 56,57,58,59, 60,61,-1,-1, -1, 0,-1,-1,
+    -1, 0, 1, 2,  3, 4, 5, 6,  7, 8, 9,10, 11,12,13,14,
+    15,16,17,18, 19,20,21,22, 23,24,25,-1, -1,-1,-1,-1,
+    -1,26,27,28, 29,30,31,32, 33,34,35,36, 37,38,39,40,
+    41,42,43,44, 45,46,47,48, 49,50,51,-1, -1,-1,-1,-1
+];
+function base64ToString(data) {
+    var result = '';
+    var leftbits = 0; // number of bits decoded, but yet to be appended
+    var leftdata = 0; // bits decoded, bt yet to be appended
+
+    // Convert one by one.
+    for (var i in data) {
+        var c = toBinaryTable[data.charCodeAt(i) & 0x7f];
+        var padding = (data[i] == base64Pad);
+        // Skip illegal characters and whitespace
+        if (c == -1) continue;
+        
+        // Collect data into leftdata, update bitcount
+        leftdata = (leftdata << 6) | c;
+        leftbits += 6;
+
+        // If we have 8 or more bits, append 8 bits to the result
+        if (leftbits >= 8) {
+            leftbits -= 8;
+            // Append if not padding.
+            if (!padding)
+                result += String.fromCharCode((leftdata >> leftbits) & 0xff);
+            leftdata &= (1 << leftbits) - 1;
+        }
+    }
+
+    // If there are any bits left, the base64 string was corrupted
+    if (leftbits)
+        throw Components.Exception('Corrupted base64 string');
+
+    return result;
+}
+
+if (DEBUG) debug = function(msg) { 
+    dump(' -- XML-RPC client -- : ' + msg + '\n'); 
+};
+else debug = function() {}
+
+// vim:sw=4:sr:sta:et:sts:
+         mozilla/components/xmlextras.xpt                                                                    100644    2600       0         2737  7475734617  16045  0                                                                                                    ustar   pcs                             system                                                                                                                                                                                                                 XPCOM
+TypeLib
+   ß   "  Q€                                                                                                    /                           :                           I                           Y                           `                À      F   k        dY·ÎkWI4 ¯3ºo…   w       ”ê¼(ÕAÓ¦`GO"Tôº   ¯       Ã¦Ï‘#³Ò“. €_ŠÝ2  V      g·!^pAWÔšB  dest  ²      ÄÓGÆÀQ)ÔšT  dest                                                                                                                                                                                nsIChannel nsIDOMDocument nsIDOMEventListener nsIDOMNode nsIInputStream nsIOutputStream nsIURI nsIVariant nsISupports nsIOnReadystatechangeHandler  	     £    ÀhandleEvent nsIJSXMLHttpRequest  	 €  `’  @  €’  €   `’  @  (€’  €  0`’ 
+ @  C€’ 
+   €onload onload onerror onerror onreadystatechange onreadystatechange nsIDOMSerializer  	    Ž€’ `‘     €’ €’ €   €serializeToString serializeToStream nsIXMLHttpRequest  	 €  i`’  €  q`’  €  }`‘ €  Š` €  ‘`    œ     ¢`    ¸€`   Ê€€€
+€€    Ö€€    Û€’     à€€ €  ñ`    ü€   €channel responseXML responseText status statusText abort getAllResponseHeaders getResponseHeader openRequest open send setRequestHeader readyState overrideMimeType nsIDOMParser  	    _€‘€`’     o€’ €€€`’  €  `’  @  ‡€’    €parseFromString parseFromStream baseURI baseURI                                  mozilla/components/xmlschema.xpt                                                                    100644    2600       0        14061  7475734640  16004  0                                                                                                    ustar   pcs                             system                                                                                                                                                                                                                 XPCOM
+TypeLib
+   1   "  ¹€                                   À      F           <  oNÕ›F  dest          .< !oNÕ›F  dest   m       w< "oNÕ›F  dest  x      †< #oNÕ›F  dest        < $oNÕ›F  dest         µ< %oNÕ›F  dest  æ      ø< &oNÕ›F  dest  	      	'< 'oNÕ›F  dest  	b      	{< (oNÕ›F  dest  	Ã      	Ø< )oNÕ›F  dest  )      ;< *oNÕ›F  dest        < +oNÕ›F  dest  Ð      å< ,oNÕ›F  dest  O      `< -oNÕ›F  dest  Ê      æ< .oNÕ›F  dest  j      }< /oNÕ›F  dest        %< 0oNÕ›F  dest  ˆ      ž< 1oNÕ›F  dest        < 2oNÕ›F  dest  K      [< 3oNÕ›F  dest  ²      ÈB|U”HÀš¼ŽÉê]–K  ö      
+                                                                                                                                                                                                                                                                                    nsIDOMElement nsISupports nsISchemaComponent   €   O¨¹     _      g    €targetNamespace resolve clear nsISchema   €  R¨¹ €  b`    l€`’     {€¹`’  €  ‰`    ˜€`’     ¬€¹`’  €  ¿`    Ì€`’     Þ€¹`’  €  ï`    €`’     €¹`’  €  4`    D€`’     Y€¹`’  €  m`’    €schemaNamespace typeCount getTypeByIndex getTypeByName attributeCount getAttributeByIndex getAttributeByName elementCount getElementByIndex getElementByName attributeGroupCount getAttributeGroupByIndex getAttributeGroupByName modelGroupCount getModelGroupByIndex getModelGroupByName collection nsISchemaType   €  ¶¨¹ €  »`    Æ   Ù   í €name schemaType SCHEMA_TYPE_SIMPLE SCHEMA_TYPE_COMPLEX SCHEMA_TYPE_PLACEHOLDER nsISchemaSimpleType   €  F`    Q   e   v   ˆ €simpleType SIMPLE_TYPE_BUILTIN SIMPLE_TYPE_LIST SIMPLE_TYPE_UNION SIMPLE_TYPE_RESTRICTION nsISchemaBuiltinType   €  `  -     "   6   U   h   z   ”   ®   Å 	  Ú 
+  ÷      4   T   e   ~      ª   ½   Ø   í          )   ;   Q   g   y          ¸   Ê    á !  ó "   #   $  . %  D &  T '  g (  { )   *  ¥ +  » ,  Ð -€builtinType BUILTIN_TYPE_ANYTYPE BUILTIN_TYPE_STRING BUILTIN_TYPE_NORMALIZED_STRING BUILTIN_TYPE_TOKEN BUILTIN_TYPE_BYTE BUILTIN_TYPE_UNSIGNEDBYTE BUILTIN_TYPE_BASE64BINARY BUILTIN_TYPE_HEXBINARY BUILTIN_TYPE_INTEGER BUILTIN_TYPE_POSITIVEINTEGER BUILTIN_TYPE_NEGATIVEINTEGER BUILTIN_TYPE_NONNEGATIVEINTEGER BUILTIN_TYPE_NONPOSITIVEINTEGER BUILTIN_TYPE_INT BUILTIN_TYPE_UNSIGNEDINT BUILTIN_TYPE_LONG BUILTIN_TYPE_UNSIGNEDLONG BUILTIN_TYPE_SHORT BUILTIN_TYPE_UNSIGNEDSHORT BUILTIN_TYPE_DECIMAL BUILTIN_TYPE_FLOAT BUILTIN_TYPE_DOUBLE BUILTIN_TYPE_BOOLEAN BUILTIN_TYPE_TIME BUILTIN_TYPE_DATETIME BUILTIN_TYPE_DURATION BUILTIN_TYPE_DATE BUILTIN_TYPE_GMONTH BUILTIN_TYPE_GYEAR BUILTIN_TYPE_GYEARMONTH BUILTIN_TYPE_GDAY BUILTIN_TYPE_GMONTHDAY BUILTIN_TYPE_NAME BUILTIN_TYPE_QNAME BUILTIN_TYPE_NCNAME BUILTIN_TYPE_ANYURI BUILTIN_TYPE_LANGUAGE BUIL

@@ -1,0 +1,447 @@
+      var win   = this.dialogElement( "nsHelperAppDlg" );
+         var suggestedFileName = this.mLauncher.suggestedFileName;
+
+         var url   = this.mLauncher.source.QueryInterface( Components.interfaces.nsIURL );
+         var fname = "";
+         this.mSourcePath = url.prePath;
+         if ( url ) {
+             // A url, use file name from it.
+             fname = url.fileName;
+             this.mSourcePath += url.directory;
+         } else {
+             // A generic uri, use path.
+             fname = this.mLauncher.source.path;
+             this.mSourcePath += url.path;
+         }
+
+         if (suggestedFileName)
+           fname = suggestedFileName;
+           
+
+         var title = this.replaceInsert( win.getAttribute( "title" ), 1, fname);
+         win.setAttribute( "title", title );
+
+         // Put content type and location into intro.
+         this.initIntro(url);
+
+         var iconString = "moz-icon://" + fname + "?size=32&contentType=" + this.mLauncher.MIMEInfo.MIMEType;
+
+         this.dialogElement("contentTypeImage").setAttribute("src", iconString);
+
+         this.initAppAndSaveToDiskValues();
+
+         // always make sure the window starts off with this checked....
+         this.dialogElement( "alwaysAskMe" ).checked = true;
+
+         // Add special debug hook.
+         if ( this.debug ) {
+             prompt.setAttribute( "onclick", "dialog.doDebug()" );
+         }
+
+         // Set up dialog button callbacks.
+         var object = this; // "this.onOK()" doesn't work!
+         this.mDialog.doSetOKCancel( function () { return object.onOK(); },
+                                     function () { return object.onCancel(); } );
+
+         // Position it.
+         if ( this.mDialog.opener ) {
+             this.mDialog.moveToAlertPosition();
+         } else {
+             this.mDialog.sizeToContent();
+             this.mDialog.centerWindowOnScreen();
+         }
+
+         // Set initial focus
+         this.dialogElement( "mode" ).focus();
+    },
+
+    // initIntro:
+    initIntro: function(url) {
+        var intro = this.dialogElement( "intro" );
+        var desc = this.mLauncher.MIMEInfo.Description;
+        var modified;
+        if ( desc != "" ) 
+        {
+          // Use intro with descriptive text.
+          modified = this.replaceInsert( this.getString( "intro.withDesc" ), 1, this.mLauncher.MIMEInfo.Description );
+        } 
+        else 
+        {
+          // Use intro without descriptive text.
+          modified = this.getString( "intro.noDesc" );
+        }
+
+        modified = this.replaceInsert( modified, 2, this.mLauncher.MIMEInfo.MIMEType );
+
+        // if mSourcePath is a local file, then let's use the pretty path name instead of an ugly
+        // url...
+        var pathString = this.mSourcePath;
+        try 
+        {
+          var fileURL = url.QueryInterface( Components.interfaces.nsIFileURL);
+          // All URLs will QI to nsIFileURL.  Need to check the scheme to determine type
+          if (fileURL.schemeIs("file"))
+          {
+             var fileObject = fileURL.file;
+             if (fileObject)
+             {
+               var parentObject = fileObject.parent;
+               if (parentObject)
+               {
+                 pathString = parentObject.path;
+               }
+             }
+          }
+        } catch(ex) {}
+
+
+        intro.firstChild.nodeValue = "";
+        intro.firstChild.nodeValue = modified;
+
+        // Set the location text, which is separate from the intro text so it can be cropped
+        var location = this.dialogElement( "location" );
+        location.value = pathString;
+    },
+
+    // initAppAndSaveToDiskValues:
+    initAppAndSaveToDiskValues: function() {
+
+        // Pre-select the choice the user made last time.
+        this.chosenApp = this.mLauncher.MIMEInfo.preferredApplicationHandler;
+        var applicationDescription = this.mLauncher.MIMEInfo.applicationDescription;
+
+        if (applicationDescription != "")
+        {
+          this.updateApplicationName(applicationDescription); 
+          this.givenDefaultApp = true;
+        }
+        else if (this.chosenApp && this.chosenApp.path)
+        {
+          // If a user-chosen application, show its path.
+          this.updateApplicationName(this.chosenApp.path);
+          this.choseApp = true;
+        }
+        else
+         this.updateApplicationName(this.getString("noApplicationSpecified"));
+
+        if ( (applicationDescription || this.choseApp) && this.mLauncher.MIMEInfo.preferredAction != this.nsIMIMEInfo.saveToDisk ) 
+        {
+          var openUsing = this.dialogElement( "openUsing" );
+          openUsing.radioGroup.selectedItem = openUsing;
+        }
+        else 
+        {
+          // Save to disk.
+          var saveToDisk = this.dialogElement( "saveToDisk" );
+          saveToDisk.radioGroup.selectedItem = saveToDisk;
+          // Disable choose app button.
+          this.dialogElement( "chooseApp" ).setAttribute( "disabled", "true" );
+        }
+    },
+
+    updateApplicationName: function(newValue)
+    {
+      var applicationText = this.getString( "openUsingString" );
+      applicationText = this.replaceInsert( applicationText, 1, newValue );
+      var expl = this.dialogElement( "openUsing" );
+      expl.label = applicationText;
+    },
+
+    // Enable pick app button if the user chooses that option.
+    toggleChoice : function () {
+        // See what option is selected.
+        if ( this.dialogElement( "openUsing" ).selected ) {
+            // We can enable the pick app button.
+            this.dialogElement( "chooseApp" ).removeAttribute( "disabled" );
+        } else {
+            // We can disable the pick app button.
+            this.dialogElement( "chooseApp" ).setAttribute( "disabled", "true" );
+        }
+
+       this.updateOKButton();
+    },
+
+    processAlwaysAskState : function () 
+    {
+      // if the user deselected the always ask checkbox, then store that on the mime object for future use...
+      if (!this.dialogElement( "alwaysAskMe" ).checked)
+      {
+        // we first need to rest the user action if the user selected save to disk instead of open...
+        // reset the preferred action in this case...we need to do this b4 setting the always ask before handling state
+
+        if (!this.dialogElement( "openUsing" ).selected)
+        this.mLauncher.MIMEInfo.preferredAction = this.nsIMIMEInfo.saveToDisk;
+         
+
+        this.mLauncher.MIMEInfo.alwaysAskBeforeHandling = false;
+      }
+    },
+    updateOKButton: function() {
+        var ok = false;
+        if ( this.dialogElement( "saveToDisk" ).selected ) 
+        {
+            // This is always OK.
+            ok = true;
+        } 
+        else 
+        {
+          // only enable the OK button if we have a default app to use or if 
+          // the user chose an app....
+          if ((this.choseApp && this.chosenApp.path) || this.givenDefaultApp)
+            ok = true;
+        }
+        
+        // Enable Ok button if ok to press.
+        this.dialogElement( "ok" ).disabled = !ok;
+    },
+ 
+    // onOK:
+    onOK: function() {
+
+      this.processAlwaysAskState(); 
+
+      if ( this.dialogElement( "openUsing" ).selected ) 
+      {
+         // If no app "chosen" then convert input string to file.
+         if (this.chosenApp)
+           this.mLauncher.launchWithApplication( this.chosenApp, false );
+          else 
+           this.mLauncher.launchWithApplication( null, false );
+      }
+      else
+        this.mLauncher.saveToDisk( null, false );
+        
+      // Unhook dialog from this object.
+      this.mDialog.dialog = null;
+
+      // Close up dialog by returning true.
+      return true;
+     //this.mDialog.close();
+    },
+
+    // onCancel:
+    onCancel: function() {
+        // Cancel app launcher.
+        try {
+            this.mLauncher.Cancel();
+        } catch( exception ) {
+        }
+        
+        // Unhook dialog from this object.
+        this.mDialog.dialog = null;
+
+        // Close up dialog by returning true.
+        return true;
+    },
+
+    // dialogElement:  Try cache; obtain from document if not there.
+    dialogElement: function( id ) {
+         // Check if we've already fetched it.
+         if ( !( id in this.elements ) ) {
+             // No, then get it from dialog.
+             this.elements[ id ] = this.mDialog.document.getElementById( id );
+         }
+         return this.elements[ id ];
+    },
+
+    // chooseApp:  Open file picker and prompt user for application.
+    chooseApp: function() {
+        var nsIFilePicker = Components.interfaces.nsIFilePicker;
+        var fp = Components.classes["@mozilla.org/filepicker;1"].createInstance( nsIFilePicker );
+        fp.init( this.mDialog,
+                 this.getString( "chooseAppFilePickerTitle" ),
+                 nsIFilePicker.modeOpen );
+
+        // XXX - We want to say nsIFilePicker.filterExecutable or something
+        fp.appendFilters( nsIFilePicker.filterAll );
+        
+        if ( fp.show() == nsIFilePicker.returnOK && fp.file ) {
+            // Remember the file they chose to run.
+            this.choseApp = true;
+            this.chosenApp    = fp.file;
+            // Update dialog.
+
+            this.updateApplicationName(this.chosenApp.path);
+        }
+    },
+
+    // setDefault:  Open "edit MIMEInfo" dialog (borrowed from prefs).
+    setDefault: function() {
+        // Get RDF service.
+        var rdf = Components.classes[ "@mozilla.org/rdf/rdf-service;1" ]
+                    .getService( Components.interfaces.nsIRDFService );
+        // Now ask if it knows about this mime type.
+        var exists = false;
+        var fileLocator = Components.classes[ "@mozilla.org/file/directory_service;1" ]
+                            .getService( Components.interfaces.nsIProperties );
+        var file        = fileLocator.get( "UMimTyp", Components.interfaces.nsIFile );
+        
+        // Get the data source; load it synchronously if it must be
+        // initialized.
+        var ioService = Components.classes["@mozilla.org/network/io-service;1"].getService(Components.interfaces.nsIIOService);
+        var fileurl = ioService.getURLSpecFromFile(file);
+        
+        var ds = rdf.GetDataSourceBlocking( fileurl );
+
+        // Now check if this mimetype is really in there;
+        // This is done by seeing if there's a "value" arc from the mimetype resource
+        // to the mimetype literal string.
+        var mimeRes       = rdf.GetResource( "urn:mimetype:" + this.mLauncher.MIMEInfo.MIMEType );
+        var valueProperty = rdf.GetResource( "http://home.netscape.com/NC-rdf#value" );
+        var mimeLiteral   = rdf.GetLiteral( this.mLauncher.MIMEInfo.MIMEType );
+        exists =  ds.HasAssertion( mimeRes, valueProperty, mimeLiteral, true );
+
+        var dlgUrl;
+        if ( exists ) {
+            // Open "edit mime type" dialog.
+            dlgUrl = "chrome://communicator/content/pref/pref-applications-edit.xul";
+        } else {
+            // Open "add mime type" dialog.
+            dlgUrl = "chrome://communicator/content/pref/pref-applications-new.xul";
+        }
+
+        // Open whichever dialog is appropriate, passing this dialog object as argument.
+        this.updateSelf = false; // dialog will reset to true onOK
+        this.mDialog.openDialog( dlgUrl,
+                                 "_blank",
+                                 "chrome,modal=yes,resizable=no",
+                                 this );
+
+        if (this.updateSelf) {
+            // Refresh dialog with updated info about the default action.
+            this.initIntro();
+            this.initAppAndSaveToDiskValues();
+        }
+    },
+
+    // updateMIMEInfo:  This is called from the pref-applications-edit dialog when the user
+    //                  presses OK.  Take the updated MIMEInfo and have the helper app service
+    //                  "write" it back out to the RDF datasource.
+    updateMIMEInfo: function() {
+        this.dumpObjectProperties( "\tMIMEInfo", this.mLauncher.MIMEInfo );
+    },
+
+    // dumpInfo:
+    doDebug: function() {
+        const nsIProgressDialog = Components.interfaces.nsIProgressDialog;
+        // Open new progress dialog.
+        var progress = Components.classes[ "@mozilla.org/progressdialog;1" ]
+                         .createInstance( nsIProgressDialog );
+        // Show it.
+        progress.open( this.mDialog );
+    },
+
+    // dumpObj:
+    dumpObj: function( spec ) {
+         var val = "<undefined>";
+         try {
+             val = eval( "this."+spec ).toString();
+         } catch( exception ) {
+         }
+         this.dump( spec + "=" + val + "\n" );
+    },
+
+    // dumpObjectProperties
+    dumpObjectProperties: function( desc, obj ) {
+         for( prop in obj ) {
+             this.dump( desc + "." + prop + "=" );
+             var val = "<undefined>";
+             try {
+                 val = obj[ prop ];
+             } catch ( exception ) {
+             }
+             this.dump( val + "\n" );
+         }
+    },
+
+    // getString: Fetch data string from dialog content (and cache it).
+    getString: function( id ) {
+        // Check if we've fetched this string already.
+        if ( !( id in this.strings ) ) {
+            // Try to get it.
+            var elem = this.mDialog.document.getElementById( id );
+            if ( elem
+                 &&
+                 elem.firstChild
+                 &&
+                 elem.firstChild.nodeValue ) {
+                this.strings[ id ] = elem.firstChild.nodeValue;
+            } else {
+                // If unable to fetch string, use an empty string.
+                this.strings[ id ] = "";
+            }
+        }
+        return this.strings[ id ];
+    },
+
+    // replaceInsert: Replace given insert with replacement text and return the result.
+    replaceInsert: function( text, insertNo, replacementText ) {
+        var result = text;
+        var regExp = new RegExp("#"+insertNo);
+        result = result.replace( regExp, replacementText );
+        return result;
+    }
+}
+
+// This Component's module implementation.  All the code below is used to get this
+// component registered and accessible via XPCOM.
+var module = {
+    firstTime: true,
+
+    // registerSelf: Register this component.
+    registerSelf: function (compMgr, fileSpec, location, type) {
+        if (this.firstTime) {
+            this.firstTime = false;
+            throw Components.results.NS_ERROR_FACTORY_REGISTER_AGAIN;
+        }
+        compMgr = compMgr.QueryInterface(Components.interfaces.nsIComponentRegistrar);
+
+        compMgr.registerFactoryLocation( this.cid,
+                                         "Mozilla Helper App Launcher Dialog",
+                                         this.contractId,
+                                         fileSpec,
+                                         location,
+                                         type );
+    },
+
+    // getClassObject: Return this component's factory object.
+    getClassObject: function (compMgr, cid, iid) {
+        if (!cid.equals(this.cid)) {
+            throw Components.results.NS_ERROR_NO_INTERFACE;
+        }
+
+        if (!iid.equals(Components.interfaces.nsIFactory)) {
+            throw Components.results.NS_ERROR_NOT_IMPLEMENTED;
+        }
+
+        return this.factory;
+    },
+
+    /* CID for this class */
+    cid: Components.ID("{F68578EB-6EC2-4169-AE19-8C6243F0ABE1}"),
+
+    /* Contract ID for this class */
+    contractId: "@mozilla.org/helperapplauncherdialog;1",
+
+    /* factory object */
+    factory: {
+        // createInstance: Return a new nsProgressDialog object.
+        createInstance: function (outer, iid) {
+            if (outer != null)
+                throw Components.results.NS_ERROR_NO_AGGREGATION;
+
+            return (new nsHelperAppDialog()).QueryInterface(iid);
+        }
+    },
+
+    // canUnload: n/a (returns true)
+    canUnload: function(compMgr) {
+        return true;
+    }
+};
+
+// NSGetModule: Return the nsIModule object.
+function NSGetModule(compMgr, fileSpec) {
+    return module;
+}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       

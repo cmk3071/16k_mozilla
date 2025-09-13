@@ -1,0 +1,453 @@
+al = new Value();
+                this._valueStack.push(val);
+                this._currValue = val;
+                this._cdata = '';
+                break;
+
+            case 'name':
+                this._cdata = '';
+                break;
+
+            case 'i4':
+            case 'int':
+                this._currValue.type = this.INT;
+                break;
+
+            case 'boolean':
+                this._currValue.type = this.BOOLEAN;
+                break;
+
+            case 'double':
+                this._currValue.type = this.DOUBLE;
+                break;
+
+            case 'dateTime.iso8601':
+                this._currValue.type = this.DATETIME;
+                break;
+
+            case 'base64':
+                this._currValue.type = this.BASE64;
+                break;
+
+            case 'struct':
+                this._currValue.type = this.STRUCT;
+                break;
+
+            case 'array':
+                this._currValue.type = this.ARRAY;
+                break;
+        }
+    },
+
+    endElement: function(name) {
+        var val;
+        if (DEBUGPARSE) debug('End element ' + name);
+        switch (name) {
+            case 'value':
+                // take cdata and put it in this value;
+                if (this._currValue.type != this.ARRAY &&
+                    this._currValue.type != this.STRUCT) {
+                    this._currValue.value = this._cdata;
+                    this._cdata = null;
+                }
+
+                // Find out if this is the end value
+                // Note that we treat a struct differently, see 'member'
+                var depth = this._valueStack.length;
+                if (depth < 2 || 
+                    this._valueStack[depth - 2].type != this.STRUCT) {
+                    val = this._currValue;
+                    this._valueStack.pop();
+
+                    if (depth < 2) {
+                        if (DEBUG) debug('Found result');
+                        // This is the top level object
+                        this._result = val.value;
+                        this._currValue = null;
+                    } else {
+                        // This is an array element. Add it.
+                        this._currValue = 
+                            this._valueStack[this._valueStack.length - 1];
+                        this._currValue.appendValue(val.value);
+                    }
+                }
+                break;
+                
+            case 'member':
+                val = this._currValue;
+                this._valueStack.pop();
+                this._currValue = this._valueStack[this._valueStack.length - 1];
+                this._currValue.appendValue(val.value);
+                break;
+            
+            case 'name':
+                this._currValue.name = this._cdata;
+                this._cdata = null;
+                break;
+        }
+    }
+};
+
+/* The XMLWriter class constructor */
+function XMLWriter() {
+    // We assume for now that all data is already in ISO-8859-1.
+    this.data = '<?xml version="1.0" encoding="ISO-8859-1"?>';
+}
+
+/* The XMLWriter class def */
+XMLWriter.prototype = {
+    data: '',
+    
+    startElement: function(element) {
+        this.data += '<' + element + '>';
+    },
+
+    endElement: function(element) {
+        this.data += '</' + element + '>';
+    },
+    
+    write: function(text) {
+        for (var i = 0; i < text.length; i++) {
+            var c = text[i];
+            switch (c) {
+                case '<':
+                    this.data += '&lt;';
+                    break;
+                case '&':
+                    this.data += '&amp;';
+                    break;
+                default:
+                    this.data += c;
+            }
+        }
+    },
+
+    markup: function(text) { this.data += text }
+};
+
+/* The Value class contructor */
+function Value() { this.type = this.STRING; };
+
+/* The Value class def */
+Value.prototype = {
+    INT:      nsXmlRpcClient.prototype.INT,
+    BOOLEAN:  nsXmlRpcClient.prototype.BOOLEAN,
+    STRING:   nsXmlRpcClient.prototype.STRING,
+    DOUBLE:   nsXmlRpcClient.prototype.DOUBLE,
+    DATETIME: nsXmlRpcClient.prototype.DATETIME,
+    ARRAY:    nsXmlRpcClient.prototype.ARRAY,
+    STRUCT:   nsXmlRpcClient.prototype.STRUCT,
+    BASE64:   nsXmlRpcClient.prototype.BASE64,
+    
+    _createType: nsXmlRpcClient.prototype.createType,
+
+    name: null,
+    
+    _value: null,
+    get value() { return this._value; },
+    set value(val) {
+        // accepts [0-9]+ or x[0-9a-fA-F]+ and returns the character.
+        function entityTrans(substr, code) {
+            return String.fromCharCode("0" + code);
+        }
+        
+        switch (this.type) {
+            case this.STRING:
+                val = val.replace(/&#([0-9]+);/g, entityTrans);
+                val = val.replace(/&#(x[0-9a-fA-F]+);/g, entityTrans);
+                val = val.replace(/&lt;/g, '<');
+                val = val.replace(/&gt;/g, '>');
+                val = val.replace(/&amp;/g, '&');
+                this._value.data = val;
+                break;
+        
+            case this.BOOLEAN:
+                this._value.data = (val == 1);
+                break;
+
+            case this.DATETIME:
+                this._value.data = Date.UTC(val.slice(0, 4), 
+                    val.slice(4, 6) - 1, val.slice(6, 8), val.slice(9, 11),
+                    val.slice(12, 14), val.slice(15));
+                break;
+
+            case this.BASE64:
+                this._value.data = base64ToString(val);
+                break;
+
+            default:
+                this._value.data = val;
+        }
+    },
+
+    _type: null,
+    get type() { return this._type; },
+    set type(type) { 
+        this._type = type;
+        if (type == this.BASE64) 
+            this._value = this._createType(this.STRING, {});
+        else this._value = this._createType(type, {});
+    },
+
+    appendValue: function(val) {
+        switch (this.type) {
+            case this.ARRAY:
+                this.value.AppendElement(val);
+                break;
+
+            case this.STRUCT:
+                this.value.setValue(this.name, val);
+                break;
+        }
+    }
+};
+
+/* The SimpleXMLParser class constructor 
+ * This parser is specific to the XML-RPC format!
+ * It assumes tags without arguments, in lowercase.
+ */
+function SimpleXMLParser(instream, contentLength) {
+    this._stream = new PushbackInputStream(instream);
+    this._maxlength = contentLength;
+}
+
+/* The SimpleXMLParser class def */
+SimpleXMLParser.prototype = {
+    _stream: null,
+    _docHandler: null,
+    _bufferSize: 256,
+    _parsed: 0,
+    _maxlength: 0,
+    _window: 0, // When async on big documents, release after windowsize.
+
+    setDocumentHandler: function(handler) { this._docHandler = handler; },
+
+    parse: function(windowsize) {
+        this._window += windowsize;
+        
+        this._start();
+    },
+
+    // Guard maximum length
+    _read: function(length) {
+        length = Math.min(this._available(), length);
+        if (!length) return '';
+        var read = this._stream.read(length);
+        this._parsed += read.length;
+        return read;
+    },
+    _unread: function(data) {
+        this._stream.unread(data);
+        this._parsed -= data.length;
+    },
+    _available: function() {
+        return Math.min(this._stream.available(), this._maxAvailable());
+    },
+    _maxAvailable: function() { return this._maxlength - this._parsed; },
+    
+    // read length characters from stream, block until we get them.
+    _blockingRead: function(length) {
+        length = Math.min(length, this._maxAvailable());
+        if (!length) return '';
+        var read = '';
+        while (read.length < length) read += this._read(length - read.length);
+        return read;
+    },
+
+    // read until the the 'findChar' character appears in the stream.
+    // We read no more than _bufferSize characters, and return what we have
+    // found so far, but no more than up to 'findChar' if found.
+    _readUntil: function(findChar) {
+        var read = this._blockingRead(this._bufferSize);
+        var pos = read.indexOf(findChar.charAt(0));
+        if (pos > -1) {
+            this._unread(read.slice(pos + 1));
+            return read.slice(0, pos + 1);
+        }
+        return read;
+    },
+
+    // Skip stream until string end is found.
+    _skipUntil: function(end) {
+        var read = '';
+        while (this._maxAvailable()) {
+            read += this._readUntil(end.charAt(0)) + 
+                this._blockingRead(end.length - 1);
+            var pos = read.indexOf(end);
+            if (pos > -1) {
+                this._unread(read.slice(pos + end.length));
+                return;
+            }
+            read = read.slice(-(end.length)); // make sure don't miss our man.
+        }
+        return;
+    },
+
+    _buff: '',
+    // keep track of whitespce, so's we can discard it.
+    _killLeadingWS: false,
+    _trailingWS: '',
+    
+    _start: function() {
+        // parse until exhausted. Note that we only look at a window
+        // of max. this._bufferSize. Also, parsing of comments, PI's and
+        // CDATA isn't as solid as it could be. *shrug*, XML-RPC responses
+        // are 99.99% of the time generated anyway.
+        // We don't check well-formedness either. Errors in tags will
+        // be caught at the doc handler.
+        ParseLoop: while (this._maxAvailable() || this._buff) {
+            // Check for window size. We stop parsing until more comes
+            // available (only in async parsing).
+            if (this._window < this._maxlength && 
+                this._parsed >= this._window) 
+                return;
+        
+            this._buff += this._read(this._bufferSize - this._buff.length);
+            this._buff = this._buff.replace('\r\n', '\n');
+            this._buff = this._buff.replace('\r', '\n');
+            
+            var startTag = this._buff.indexOf('<');
+            var endTag;
+            if (startTag > -1) {
+                if (startTag > 0) { // We have character data.
+                    var chars = this._buff.slice(0, startTag);
+                    chars = chars.replace(/[ \t\n]*$/, '');
+                    if (chars && this._killLeadingWS)
+                        chars = chars.replace(/^[ \t\n]*/, '');
+                    if (chars) {
+                        // Any whitespace previously marked as trailing is in
+                        // fact in the middle. Prepend.
+                        chars = this._trailingWS + chars;
+                        this._docHandler.characters(chars);
+                    }
+                    this._buff = this._buff.slice(startTag);
+                    this._trailingWS = '';
+                    this._killLeadingWS = false;
+                }
+
+                // Check for a PI
+                if (this._buff.charAt(1) == '?') {
+                    endTag = this._buff.indexOf('?>');
+                    if (endTag > -1) this._buff = this._buff.slice(endTag + 2);
+                    else {
+                        // Make sure we don't miss '?' at the end of the buffer
+                        this._unread(this._buff.slice(-1));
+                        this._buff = '';
+                        this._skipUntil('?>');
+                    }
+                    this._killLeadingWS = true;
+                    continue;
+                }
+
+                // Check for a comment
+                if (this._buff.slice(0, 4) == '<!--') {
+                    endTag = this._buff.indexOf('-->');
+                    if (endTag > -1) this._buff = this._buff.slice(endTag + 3);
+                    else {
+                        // Make sure we don't miss '--' at the end of the buffer
+                        this._unread(this._buff.slice(-2));
+                        this._buff = '';
+                        this._skipUntil('-->');
+                    }
+                    this._killLeadingWS = true;
+                    continue;
+                }
+
+                // Check for CDATA
+                // We only check the first four characters. Anything longer and
+                // we'd miss it and it would be recognized as a corrupt element
+                // Anything shorter will be missed by the element scanner as
+                // well. Next loop we'll have more characters to do a better
+                // match.
+                if (this._buff.slice(0, 4) == '<![C') {
+                    // We need to be sure. If we have less than
+                    // 9 characters in the buffer, we can't _be_ sure.
+                    if (this._buff.length < 9 && this._maxAvailable()) continue;
+
+                    if (this._buff.slice(0, 9) != '<![CDATA[')
+                        throw Components.Exception('Error parsing response');
+                    
+                    endTag = this._buff.indexOf(']]>');
+                    if (endTag > -1) {
+                        this._buff = this._buff.slice(endTag + 3);
+                        this._docHandler.characters(this._buff.slice(9, 
+                            endTag));
+                        this._killLeadingWS = true;
+                        continue;
+                    }  
+                    
+                    // end not in stream. Hrmph
+                    this._docHandler.characters(this._buff.slice(9));
+                    this._buff = '';
+                    while(this._maxAvailable()) {
+                        this._buff += this._readUntil(']') +
+                            this._blockingRead(2);
+                        // Find end.
+                        var pos = this._buff.indexOf(']]>');
+                        // Found.
+                        if (pos > -1) {
+                            this._docHandler.characters(this._buff.slice(0, 
+                                pos));
+                            this._buff = this._buff.slice(pos + 3);
+                            this._killLeadingWS = true;
+                            continue ParseLoop;
+                        }
+                        // Not yet found. Last 2 chars could be part of end.
+                        this._docHandler.characters(this._buff.slice(0, -2));
+                        this._buff = this._buff.slice(-2); 
+                    }
+
+                    if (this._buff) // Uhoh. No ]]> found before EOF.
+                        throw Components.Exception('Error parsing response');
+
+                    continue;
+                }
+
+                // Check for a DOCTYPE decl.
+                if (this._buff.slice(0, 4) == '<!DO') {
+                    if (this._buff.length < 9 && this.maxAvailable()) continue;
+
+                    if (this._buff.slice(0, 9) != '<!DOCTYPE')
+                        throw Components.Exception('Error parsing response');
+                    
+                    // Look for markup decl.
+                    var startBrace = this._buff.indexOf('[');
+                    if (startBrace > -1) {
+                        this._unread(this._buff.slice(startBrace + 1));
+                        this._buff = '';
+                        this._skipUntil(']');
+                        this._skipUntil('>');
+                        this._killLeadingWS = true;
+                        continue;
+                    }
+ 
+                    endTag = this._buff.indexOf('>');
+                    if (endTag > -1) {
+                        this._buff = this._buff.slice(endTag + 1);
+                        this._killLeadingWS = true;
+                        continue;
+                    }
+
+                    this._buff = '';
+                    while(this._available()) {
+                        this._buff = this._readUntil('>');
+
+                        startBrace = this._buff.indexOf('[');
+                        if (startBrace > -1) {
+                            this._unread(this._buff.slice(startBrace + 1));
+                            this._buff = '';
+                            this._skipUntil(']');
+                            this._skipUntil('>');
+                            this._killLeadingWS = true;
+                            continue ParseLoop;
+                        }
+
+                        endTag = this._buff.indexOf('>');
+                        if (endTag > -1) {
+                            this._buff = this._buff.slice(pos + 1);
+                            this._killLeadingWS = true;
+                            continue;
+                        }
+                    }
+
+                    if (this._buff)

@@ -1,0 +1,342 @@
+ICE_CONTRACTID =
+    "@mozilla.org/commandlinehandler/general-startup;1?type=chat";
+const CLINE_SERVICE_CID =
+    Components.ID("{38a95514-1dd2-11b2-97e7-9da958640f2c}");
+const IRCCNT_HANDLER_CONTRACTID =
+    "@mozilla.org/uriloader/content-handler;1?type=x-application-irc";
+const IRCCNT_HANDLER_CID =
+    Components.ID("{98919a14-1dd1-11b2-be1a-b84344307f0a}");
+const IRCPROT_HANDLER_CONTRACTID =
+    "@mozilla.org/network/protocol;1?name=irc";
+const IRCPROT_HANDLER_CID =
+    Components.ID("{f21c35f4-1dd1-11b2-a503-9bf8a539ea39}");
+
+/* components used in this file */
+const MEDIATOR_CONTRACTID =
+    "@mozilla.org/rdf/datasource;1?name=window-mediator";
+const STANDARDURL_CONTRACTID = 
+    "@mozilla.org/network/standard-url;1";
+const ASS_CONTRACTID =
+    "@mozilla.org/appshell/appShellService;1";
+
+/* interafces used in this file */
+const nsIWindowMediator  = Components.interfaces.nsIWindowMediator;
+const nsICmdLineHandler  = Components.interfaces.nsICmdLineHandler;
+const nsICategoryManager = Components.interfaces.nsICategoryManager;
+const nsIContentHandler  = Components.interfaces.nsIContentHandler;
+const nsIProtocolHandler = Components.interfaces.nsIProtocolHandler;
+const nsIURI             = Components.interfaces.nsIURI;
+const nsIStandardURL     = Components.interfaces.nsIStandardURL;
+const nsIChannel         = Components.interfaces.nsIChannel;
+const nsIRequest         = Components.interfaces.nsIRequest;
+const nsIAppShellService = Components.interfaces.nsIAppShellService;
+const nsISupports        = Components.interfaces.nsISupports;
+
+/* Command Line handler service */
+function CLineService()
+{}
+
+CLineService.prototype.commandLineArgument = "-chat";
+CLineService.prototype.prefNameForStartup = "general.startup.chat";
+CLineService.prototype.chromeUrlForTask="chrome://chatzilla/content";
+CLineService.prototype.helpText = "Start with an IRC chat client";
+CLineService.prototype.handlesArgs=false;
+CLineService.prototype.defaultArgs ="";
+CLineService.prototype.openWindowWithArgs=false;
+
+/* factory for command line handler service (CLineService) */
+var CLineFactory = new Object();
+
+CLineFactory.createInstance =
+function (outer, iid) {
+    if (outer != null)
+        throw Components.results.NS_ERROR_NO_AGGREGATION;
+
+    if (!iid.equals(nsICmdLineHandler) && !iid.equals(nsISupports))
+        throw Components.results.NS_ERROR_INVALID_ARG;
+
+    return new CLineService();
+}
+
+/* x-application-irc content handler */
+function IRCContentHandler ()
+{}
+
+IRCContentHandler.prototype.QueryInterface =
+function (iid) {
+
+    if (!iid.equals(nsIContentHandler))
+        throw Components.results.NS_ERROR_NO_INTERFACE;
+
+    return this;
+}
+
+IRCContentHandler.prototype.handleContent =
+function (aContentType, aCommand, aWindowTarget, aRequest)
+{
+    var e;
+    var channel = aRequest.QueryInterface(nsIChannel);
+    
+    /*
+    debug ("ircLoader.handleContent (" + aContentType + ", " +
+          aCommand + ", " + aWindowTarget + ", " + channel.URI.spec + ")\n");
+    */
+
+    var windowManager =
+        Components.classes[MEDIATOR_CONTRACTID].getService(nsIWindowMediator);
+
+    var w = windowManager.getMostRecentWindow("irc:chatzilla");
+
+    if (w)
+    {
+        w.focus();
+        w.gotoIRCURL(channel.URI.spec);
+    }
+    else
+    {
+        var ass =
+            Components.classes[ASS_CONTRACTID].getService(nsIAppShellService);
+        w = ass.hiddenDOMWindow;
+
+        var args = new Object ();
+        args.url = channel.URI.spec;
+
+        w.openDialog("chrome://chatzilla/content/chatzilla.xul", "_blank",
+                     "chrome,menubar,toolbar,resizable,dialog=no", args);
+    }
+    
+}
+
+/* content handler factory object (IRCContentHandler) */
+var IRCContentHandlerFactory = new Object();
+
+IRCContentHandlerFactory.createInstance =
+function (outer, iid) {
+    if (outer != null)
+        throw Components.results.NS_ERROR_NO_AGGREGATION;
+
+    if (!iid.equals(nsIContentHandler) && !iid.equals(nsISupports))
+        throw Components.results.NS_ERROR_INVALID_ARG;
+
+    return new IRCContentHandler();
+}
+
+/* irc protocol handler component */
+function IRCProtocolHandler()
+{
+}
+
+IRCProtocolHandler.prototype.scheme = "irc";
+IRCProtocolHandler.prototype.defaultPort = 6667;
+IRCProtocolHandler.prototype.protocolFlags = 
+                   nsIProtocolHandler.URI_NORELATIVE |
+                   nsIProtocolHandler.ALLOWS_PROXY;
+
+IRCProtocolHandler.prototype.allowPort =
+function (aPort, aScheme)
+{
+    return false;
+}
+
+IRCProtocolHandler.prototype.newURI =
+function (aSpec, aCharset, aBaseURI)
+{
+    if (aBaseURI)
+    {
+        debug ("-*- ircHandler: aBaseURI passed to newURI, bailing.\n");
+        return null;
+    }
+    
+    var url = Components.classes[STANDARDURL_CONTRACTID].
+      createInstance(nsIStandardURL);
+    url.init(nsIStandardURL.URLTYPE_STANDARD, 6667, aSpec, aCharset, aBaseURI);
+    
+    return url.QueryInterface(nsIURI);
+}
+
+IRCProtocolHandler.prototype.newChannel =
+function (aURI)
+{
+    return new BogusChannel (aURI);
+}
+
+/* protocol handler factory object (IRCProtocolHandler) */
+var IRCProtocolHandlerFactory = new Object();
+
+IRCProtocolHandlerFactory.createInstance =
+function (outer, iid) {
+    if (outer != null)
+        throw Components.results.NS_ERROR_NO_AGGREGATION;
+
+    if (!iid.equals(nsIProtocolHandler) && !iid.equals(nsISupports))
+        throw Components.results.NS_ERROR_INVALID_ARG;
+
+    return new IRCProtocolHandler();
+}
+
+/* bogus IRC channel used by the IRCProtocolHandler */
+function BogusChannel (aURI)
+{
+    this.URI = aURI;
+    this.originalURI = aURI;
+}
+
+BogusChannel.prototype.QueryInterface =
+function (iid) {
+
+    if (!iid.equals(nsIChannel) && !iid.equals(nsIRequest) &&
+        !iid.equals(nsISupports))
+        throw Components.results.NS_ERROR_NO_INTERFACE;
+
+    return this;
+}
+
+/* nsIChannel */
+BogusChannel.prototype.loadAttributes = null;
+BogusChannel.prototype.contentType = "x-application-irc";
+BogusChannel.prototype.contentLength = 0;
+BogusChannel.prototype.owner = null;
+BogusChannel.prototype.loadGroup = null;
+BogusChannel.prototype.notificationCallbacks = null;
+BogusChannel.prototype.securityInfo = null;
+
+BogusChannel.prototype.open =
+BogusChannel.prototype.asyncOpen =
+function ()
+{
+    throw Components.results.NS_ERROR_NOT_IMPLEMENTED;
+}
+
+BogusChannel.prototype.asyncOpen =
+function (observer, ctxt)
+{
+    observer.onStartRequest (this, ctxt);
+}
+
+BogusChannel.prototype.asyncRead =
+function (listener, ctxt)
+{
+    return listener.onStartRequest (this, ctxt);
+}
+
+/* nsIRequest */
+BogusChannel.prototype.isPending =
+function ()
+{
+    return true;
+}
+
+BogusChannel.prototype.status = Components.results.NS_OK;
+
+BogusChannel.prototype.cancel =
+function (aStatus)
+{
+    this.status = aStatus;
+}
+
+BogusChannel.prototype.suspend =
+BogusChannel.prototype.resume =
+function ()
+{
+    throw Components.results.NS_ERROR_NOT_IMPLEMENTED;
+}
+
+var ChatzillaModule = new Object();
+
+ChatzillaModule.registerSelf =
+function (compMgr, fileSpec, location, type)
+{
+    debug("*** Registering -chat handler.\n");
+    
+    compMgr = compMgr.QueryInterface(Components.interfaces.nsIComponentRegistrar);
+
+    compMgr.registerFactoryLocation(CLINE_SERVICE_CID,
+                                    "Chatzilla CommandLine Service",
+                                    CLINE_SERVICE_CONTRACTID, 
+                                    fileSpec,
+                                    location, 
+                                    type);
+    
+	catman = Components.classes["@mozilla.org/categorymanager;1"]
+        .getService(nsICategoryManager);
+	catman.addCategoryEntry("command-line-argument-handlers",
+                            "chatzilla command line handler",
+                            CLINE_SERVICE_CONTRACTID, true, true);
+
+    debug("*** Registering x-application-irc handler.\n");
+    compMgr.registerFactoryLocation(IRCCNT_HANDLER_CID,
+                                    "IRC Content Handler",
+                                    IRCCNT_HANDLER_CONTRACTID, 
+                                    fileSpec,
+                                    location, 
+                                    type);
+
+    debug("*** Registering irc protocol handler.\n");
+    compMgr.registerFactoryLocation(IRCPROT_HANDLER_CID,
+                                    "IRC protocol handler",
+                                    IRCPROT_HANDLER_CONTRACTID, 
+                                    fileSpec, 
+                                    location,
+                                    type);
+
+}
+
+ChatzillaModule.unregisterSelf =
+function(compMgr, fileSpec, location)
+{
+
+    compMgr = compMgr.QueryInterface(Components.interfaces.nsIComponentRegistrar);
+
+    compMgr.unregisterFactoryLocation(CLINE_SERVICE_CID, 
+                                      fileSpec);
+	catman = Components.classes["@mozilla.org/categorymanager;1"]
+        .getService(nsICategoryManager);
+	catman.deleteCategoryEntry("command-line-argument-handlers",
+                               CLINE_SERVICE_CONTRACTID, true);
+}
+
+ChatzillaModule.getClassObject =
+function (compMgr, cid, iid) {
+    if (cid.equals(CLINE_SERVICE_CID))
+        return CLineFactory;
+
+    if (cid.equals(IRCCNT_HANDLER_CID))
+        return IRCContentHandlerFactory;
+
+    if (cid.equals(IRCPROT_HANDLER_CID))
+        return IRCProtocolHandlerFactory;
+    
+    if (!iid.equals(Components.interfaces.nsIFactory))
+        throw Components.results.NS_ERROR_NOT_IMPLEMENTED;
+
+    throw Components.results.NS_ERROR_NO_INTERFACE;
+    
+}
+
+ChatzillaModule.canUnload =
+function(compMgr)
+{
+    return true;
+}
+
+/* entrypoint */
+function NSGetModule(compMgr, fileSpec) {
+    return ChatzillaModule;
+}
+                                                                                                                                                   mozilla/components/libuniversalchardet.so                                                           100755    2600       0       440000  7475742762  17706  0                                                                                                    ustar   pcs                             system                                                                                                                                                                                                                 ƒ âº÷<            P  
+    à       `             ày5¾ÿ    5¾ÿ    †ÿÿ   `‡ÿÿ  ÿÿÿÿÿÿÿÿÅ‡ÿÿ  .dynamic°5¾ÿ  °5¾ÿ  €      °                              .liblist05¾ÿ  05¾ÿ  À       0                             .rel.dynğ5¾ÿ  ğ5¾ÿ  0       ğ                           €  .conflic )5¾ÿ   )5¾ÿ  0        )                             .msym   P)5¾ÿ  P)5¾ÿ  À      P)                            0.dynstr 15¾ÿ  15¾ÿ  0      1                             .dynsym @L5¾ÿ  @L5¾ÿ  @      @L                           @  .hash   €c5¾ÿ  €c5¾ÿ  ğ      €c                             .text   €x5¾ÿ  €x5¾ÿ  a      €x                              .init   Ú5¾ÿ  Ú5¾ÿ  @       Ú                             €.fini   PÚ5¾ÿ  PÚ5¾ÿ  P       PÚ                             .got     E‡ÿÿ   E‡ÿÿ          %                            .data     †ÿÿ    †ÿÿ  0,      à                          @   .xdata  B‡ÿÿ  B‡ÿÿ         "                           @.pdata  °s5¾ÿ  °s5¾ÿ  Ğ      °s              š             €.rdata  0,‡ÿÿ  0,‡ÿÿ  à      0                            .rconst pk5¾ÿ  pk5¾ÿ  @      pk                             .sdata  E‡ÿÿ  E‡ÿÿ         %              @            .sbss   @J‡ÿÿ  @J‡ÿÿ  ğ                        @            .bss    0K‡ÿÿ  0K‡ÿÿ                                      €   .comment                                                                p           
+  p    +         p    €       
+  p    „         p    Ø                       p    âº÷<      p    >—G      p     )5¾ÿ    p    	   ÿ    p       ÿ         €c5¾ÿ         15¾ÿ         @L5¾ÿ    p    P)5¾ÿ  
+       +  ÿ            ÿ          E‡ÿÿ    p    ø   ÿ    p      5¾ÿ    p        ÿ         0   ÿ            ÿ         ğ5¾ÿ         ˜   ÿ    p    	   ÿ  	  p    05¾ÿ            ÿ            ÿ            ÿ         $   ÿ         0   ÿ         D   ÿ         R   ÿ         `   ÿ         q   ÿ         Ú5¾ÿ         PÚ5¾ÿ    p        ÿ              ÿ     Ú›÷<×s           @™÷<Êã>           C™÷<hZ¦¼        $   ?™÷<„fä#        0   8È‰İu>       D   û7b	›òL       R   8‘ÖØ±Z       `   â;U7Å¦Z`j       q   Ü7ó}n¿{                                  (‡ÿÿ        01‡ÿÿ    0:\
+8A‡ÿÿ        ˜6‡ÿÿ        2‡ÿÿ    dataè‡ÿÿ        ø0‡ÿÿ    0:\
+‡ÿÿ        Hü†ÿÿ    9800P2‡ÿÿ    0003È=‡ÿÿ        °=‡ÿÿ        (ü†ÿÿ    7000h=‡ÿÿ        P=‡ÿÿ        @‡ÿÿ        p3‡ÿÿ        ê†ÿÿ    
+		:0=‡ÿÿ        83‡ÿÿ         A‡ÿÿ        @-‡ÿÿ    \
+		Ø7‡ÿÿ        À<‡ÿÿ        èé†ÿÿ    = .tx-‡ÿÿ    bmp.8‡ÿÿ        x‡ÿÿ        H8‡ÿÿ        ˆ<‡ÿÿ        °@‡ÿÿ        È-‡ÿÿ    , 0xÈÓ†ÿÿ    0, 0(‡ÿÿ        Ğ‡ÿÿ        ğ‡ÿÿ        4‡ÿÿ        °5‡ÿÿ        Ğ6‡ÿÿ        .‡ÿÿ    :st  ;‡ÿÿ        `@‡ÿÿ        ¨Ó†ÿÿ    0000¸‡ÿÿ        h;‡ÿÿ        h.‡ÿÿ    f510(@‡ÿÿ        x5‡ÿÿ        ˆÓ†ÿÿ    tent€‡ÿÿ        H‡ÿÿ        ¸.‡ÿÿ    gin.hÓ†ÿÿ    0000‡ÿÿ        €:‡ÿÿ        HÓ†ÿÿ    fbf4H:‡ÿÿ        /‡ÿÿ    , 0xØ‡ÿÿ        (Ó†ÿÿ    
+
+li ‡ÿÿ        Ğ‡ÿÿ        Á†ÿÿ    = .d°A‡ÿÿ        `9‡ÿÿ        èÀ†ÿÿ     0x0(9‡ÿÿ        X4‡ÿÿ        0‡ÿÿ    3000˜/‡ÿÿ    000,Ø/‡ÿÿ    
+
+liÈ?‡ÿÿ        Ğ?‡ÿÿ        À?‡ÿÿ        h4‡ÿÿ        ¸?‡ÿÿ        Ø?‡ÿÿ        °?‡ÿÿ        x6‡ÿÿ        7‡ÿÿ        89‡ÿÿ         4‡ÿÿ        x/‡ÿÿ    0:\
+p/‡ÿÿ    x000à4‡ÿÿ        X/‡ÿÿ    st =P/‡ÿÿ    0000(5‡ÿÿ        05‡ÿÿ        85‡ÿÿ        ğ?‡ÿÿ        ø?‡ÿÿ        @5‡ÿÿ        H5‡ÿÿ        P5‡ÿÿ         @‡ÿÿ        @‡ÿÿ        X5‡ÿÿ        ˆ7‡ÿÿ         7‡ÿÿ        p6‡ÿÿ        ˆ5‡ÿÿ        à6‡ÿÿ        À5‡ÿÿ        ¨6‡ÿÿ        h6‡ÿÿ        `6‡ÿÿ        X6‡ÿÿ        P6‡ÿÿ         -‡ÿÿ     = .H6‡ÿÿ        -‡ÿÿ    0010ğ,‡ÿÿ     0x0Ø,‡ÿÿ    0000À,‡ÿÿ    t = A‡ÿÿ        ¨?‡ÿÿ        `0‡ÿÿ    st =84‡ÿÿ        ¨0‡ÿÿ    x000°0‡ÿÿ    0:\
+¸0‡ÿÿ    .so À0‡ÿÿ    ext È0‡ÿÿ    9300Ğ0‡ÿÿ    0000Ø0‡ÿÿ    st =04‡ÿÿ         ?‡ÿÿ        ¨,‡ÿÿ    0000,‡ÿÿ    ta 01‡ÿÿ    st =(4‡ÿÿ        ˜?‡ÿÿ         6‡ÿÿ        X,‡ÿÿ    ibim@1‡ÿÿ    0000 4‡ÿÿ        4‡ÿÿ        4‡ÿÿ        €1‡ÿÿ    003f4‡ÿÿ        È1‡ÿÿ    0:\
+Ğ1‡ÿÿ    a 0xØ1‡ÿÿ    0000HA‡ÿÿ        à1‡ÿÿ    0001¸>‡ÿÿ        è1‡ÿÿ    tkemğ1‡ÿÿ    		:sø1‡ÿÿ    0000À3‡ÿÿ        ˜7‡ÿÿ        Ğ=‡ÿÿ        €?‡ÿÿ        (2‡ÿÿ    0000€3‡ÿÿ        x?‡ÿÿ        x=‡ÿÿ        p=‡ÿÿ        `2‡ÿÿ        À>‡ÿÿ        È>‡ÿÿ        p?‡ÿÿ         2‡ÿÿ        H3‡ÿÿ        è2‡ÿÿ        ğ2‡ÿÿ        ø2‡ÿÿ         3‡ÿÿ        3‡ÿÿ        3‡ÿÿ        3‡ÿÿ        Ğ<‡ÿÿ        h?‡ÿÿ        `?‡ÿÿ         7‡ÿÿ        ¨7‡ÿÿ        °7‡ÿÿ        ¸7‡ÿÿ        X?‡ÿÿ        Ø>‡ÿÿ        è7‡ÿÿ        ˜<‡ÿÿ        @?‡ÿÿ        8?‡ÿÿ        h<‡ÿÿ        ÀA‡ÿÿ        X8‡ÿÿ        `<‡ÿÿ        X<‡ÿÿ        P<‡ÿÿ        H<‡ÿÿ        @<‡ÿÿ        8<‡ÿÿ        ğ;‡ÿÿ        °;‡ÿÿ        ğ>‡ÿÿ        0?‡ÿÿ        x;‡ÿÿ        ø>‡ÿÿ        H;‡ÿÿ        @;‡ÿÿ        8;‡ÿÿ        0;‡ÿÿ        (;‡ÿÿ        (?‡ÿÿ         ;‡ÿÿ        ;‡ÿÿ        Ğ:‡ÿÿ        :‡ÿÿ         ?‡ÿÿ        ?‡ÿÿ        X:‡ÿÿ        ?‡ÿÿ        (:‡ÿÿ         :‡ÿÿ        :‡ÿÿ        :‡ÿÿ        :‡ÿÿ         :‡ÿÿ        ø9‡ÿÿ        °9‡ÿÿ        p9‡ÿÿ        ?‡ÿÿ        8‡ÿÿ        Ø8‡ÿÿ        à8‡ÿÿ        è8‡ÿÿ        ğ8‡ÿÿ        ø8‡ÿÿ         9‡ÿÿ        9‡ÿÿ         ?‡ÿÿ        ØÀ†ÿÿ     \
+	ğÀ†ÿÿ    000,øÀ†ÿÿ    0060Ó†ÿÿ    ffffÈ‡ÿÿ        À‡ÿÿ         ‡ÿÿ        

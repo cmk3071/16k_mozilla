@@ -1,0 +1,357 @@
+tories;
+  var j = 0;
+  try {
+    gPrefInt = Components.classes["@mozilla.org/preferences-service;1"];
+    gPrefInt = gPrefInt.getService(nsIPrefBranch);
+  }
+  catch (ex) {
+    dump("failed to get prefs service!\n");
+    return;
+  }
+  /* generate the list of directory servers from preferences */
+  var prefCount = {value:0};
+  try {
+    arrayOfDirectories = this.getServerList(gPrefInt, prefCount);
+  }
+  catch (ex) {
+    arrayOfDirectories = null;
+  }
+  if (arrayOfDirectories) {
+    this.availDirectories = new Array();
+    var position;
+    var description;
+    for (var i = 0; i < prefCount.value; i++)
+    {
+      if ((arrayOfDirectories[i] != "ldap_2.servers.pab") && 
+        (arrayOfDirectories[i] != "ldap_2.servers.history")) {
+        try{
+          position = gPrefInt.getIntPref(arrayOfDirectories[i]+".position");
+        }
+        catch(ex){
+          position = 1;
+        }
+        try{
+          dirType = gPrefInt.getIntPref(arrayOfDirectories[i]+".dirType");
+        }
+        catch(ex){
+          dirType = 1;
+        }
+        if ((position != 0) && (dirType == 1)) {
+          try{
+            description = gPrefInt.getComplexValue(arrayOfDirectories[i]+".description",
+                                                   Components.interfaces.nsISupportsWString).data;
+          }
+          catch(ex){
+            description = null;
+          }
+          if (description) {
+            this.availDirectories[j] = new Array(2);
+            this.availDirectories[j][0] = arrayOfDirectories[i];
+            this.availDirectories[j][1] = description;
+            j++;
+          }
+        }
+      }
+    }
+  }
+  this.migrate();
+}
+nsLDAPPrefsService.prototype.prefs_migrated = false;
+nsLDAPPrefsService.prototype.availDirectories = null;
+
+nsLDAPPrefsService.prototype.QueryInterface =
+function (iid) {
+
+    if (!iid.equals(nsISupports) &&
+        !iid.equals(NS_LDAPPREFSSERVICE_IID))
+        throw Components.results.NS_ERROR_NO_INTERFACE;
+
+    return this;
+}
+
+const prefRoot = "ldap_2.servers";
+const parent = "ldap_2.servers.";
+
+nsLDAPPrefsService.prototype.getServerList = 
+function (prefBranch, aCount) {
+  var prefCount = {value:0};
+  
+  // get all the preferences with prefix ldap_2.servers
+  var directoriesList = prefBranch.getChildList(prefRoot, prefCount);
+  
+  var childList = new Array();
+  var count = 0;
+  if (directoriesList) {
+    directoriesList.sort();
+    var prefixLen;
+    // lastDirectory contains the last entry that is added to the 
+    // array childList.
+    var lastDirectory = "";
+
+    // only add toplevel prefnames to the list,
+    // i.e. add ldap_2.servers.<server-name> 
+    // but not ldap_2.servers.<server-name>.foo
+    for(i=0; i<prefCount.value; i++) {
+      // Assign the prefix ldap_2.servers.<server-name> to directoriesList
+      prefixLen = directoriesList[i].indexOf(".", parent.length);
+      if (prefixLen != -1) {
+        directoriesList[i] = directoriesList[i].substr(0, prefixLen);
+        if (directoriesList[i] != lastDirectory) {
+          // add the entry to childList 
+          // only if it is not added yet
+          lastDirectory = directoriesList[i];
+          childList[count] = directoriesList[i];
+          count++;
+        }
+      }
+    }
+  }
+
+  if (!count)
+  // no preferences with the prefix ldap_2.servers
+    throw Components.results.NS_ERROR_FAILURE;
+
+  aCount.value = count;
+  return childList;
+}
+
+/* migrate 4.x ldap prefs to mozilla format. 
+   Converts hostname, basedn, port to uri (nsLDAPURL).    
+ */
+nsLDAPPrefsService.prototype.migrate = 
+function () {
+  var pref_string;
+  var ldapUrl=null;
+  var enable = false;
+  if (this.prefs_migrated) return;
+  var gPrefInt = null;
+  var host;
+  var dn;
+  try {
+    gPrefInt = Components.classes["@mozilla.org/preferences-service;1"];
+    gPrefInt = gPrefInt.getService(Components.interfaces.nsIPrefBranch);
+  }
+  catch (ex) {
+    dump("failed to get prefs service!\n");
+    return;
+  }
+  var migrated = false;
+  try{
+    migrated = gPrefInt.getBoolPref("ldap_2.prefs_migrated");
+  }
+  catch(ex){}
+  if (migrated){
+    this.prefs_migrated = true;
+    return;
+  }
+  try{
+    var useDirectory = gPrefInt.getBoolPref("ldap_2.servers.useDirectory");
+  }
+  catch(ex) {}
+  try {
+    var ldapService = Components.classes[
+        "@mozilla.org/network/ldap-service;1"].
+        getService(Components.interfaces.nsILDAPService);
+  }
+  catch (ex)
+  { 
+    dump("failed to get ldap service!\n");
+    ldapService = null;
+  }
+  for (var i=0; i < this.availDirectories.length; i++) {
+    pref_string = this.availDirectories[i][0];
+    try{
+      host = gPrefInt.getCharPref(pref_string + ".serverName");
+    }
+    catch (ex) {
+      host = null;
+    }
+    if (host) {
+      try {
+        ldapUrl = Components.classes["@mozilla.org/network/ldap-url;1"];
+        ldapUrl = ldapUrl.createInstance().QueryInterface(nsILDAPURL);
+      }
+      catch (ex) {
+        dump("failed to get ldap url!\n");
+        return;
+      }
+      ldapUrl.host = host;
+      try{
+        dn = gPrefInt.getComplexValue(pref_string + ".searchBase",
+                                      Components.interfaces.nsISupportsWString).data;
+      }
+      catch (ex) {
+        dn = null;
+      }
+      if (dn && ldapService)
+        ldapUrl.dn = ldapService.UCS2toUTF8(dn);
+      var secure = false;
+      try {
+        secure = gPrefInt.getBoolPref(pref_string + ".isSecure");
+      }
+      catch(ex) {// if this preference does not exist its ok
+      }
+      var port;
+      if (secure) {
+        ldapUrl.options |= ldapurl.OPT_SECURE;
+        port = kDefaultSecureLDAPPort;
+      }
+      else
+        port = kDefaultLDAPPort;
+      try {
+        port = gPrefInt.getIntPref(pref_string + ".port");
+      }
+      catch(ex) {
+	    // if this preference does not exist we will use default values.
+      }
+      ldapUrl.port = port;
+      ldapUrl.scope = 2;
+
+      var uri = Components.classes["@mozilla.org/supports-wstring;1"]
+                      .createInstance(Components.interfaces.nsISupportsWString);
+      uri.data = ldapUrl.spec;
+      gPrefInt.setComplexValue(pref_string + ".uri", Components.interfaces.nsISupportsWString, uri);
+
+      /* is this server selected for autocompletion? 
+         if yes, convert the preference to mozilla format.
+         Atmost one server is selected for autocompletion. 
+       */
+      if (useDirectory && !enable){
+        try {
+         enable = gPrefInt.getBoolPref(pref_string + ".autocomplete.enabled");
+        } 
+        catch(ex) {}
+        if (enable) {
+          gPrefInt.setCharPref("ldap_2.servers.directoryServer", pref_string);
+        }
+      }
+    }
+  }
+  try {
+    gPrefInt.setBoolPref("ldap_2.prefs_migrated", true);
+    var svc = Components.classes["@mozilla.org/preferences-service;1"]
+                        .getService(Components.interfaces.nsIPrefService);
+    svc.savePrefFile(null);
+  }
+  catch (ex) {dump ("ERROR:" + ex + "\n");}
+    
+  this.prefs_migrated = true;
+}
+
+/* factory for nsLDAPPrefs service (nsLDAPPrefsService) */
+
+var nsLDAPPrefsFactory = new Object();
+
+nsLDAPPrefsFactory.createInstance =
+
+function (outer, iid) {
+    if (outer != null)
+        throw Components.results.NS_ERROR_NO_AGGREGATION;
+
+    if (!iid.equals(nsISupports))
+        throw Components.results.NS_ERROR_INVALID_ARG;
+
+    return new nsLDAPPrefsService();
+}
+
+var nsLDAPPrefsModule = new Object();
+nsLDAPPrefsModule.registerSelf =
+function (compMgr, fileSpec, location, type)
+{
+    compMgr = compMgr.QueryInterface(Components.interfaces.nsIComponentRegistrar);
+
+    compMgr.registerFactoryLocation(NS_LDAPPREFSSERVICE_CID,
+                                    "nsLDAPPrefs Service",
+                                    NS_LDAPPREFSSERVICE_CONTRACTID, 
+                                    fileSpec,
+                                    location,
+                                    type);
+}
+
+nsLDAPPrefsModule.unregisterSelf =
+function(compMgr, fileSpec, location)
+{
+    compMgr = compMgr.QueryInterface(Components.interfaces.nsIComponentRegistrar);
+    compMgr.unregisterFactoryLocation(NS_LDAPPREFSSERVICE_CID, fileSpec);
+}
+
+nsLDAPPrefsModule.getClassObject =
+function (compMgr, cid, iid) {
+    if (cid.equals(NS_LDAPPREFSSERVICE_CID))
+        return nsLDAPPrefsFactory;
+    throw Components.results.NS_ERROR_NO_INTERFACE;  
+}
+
+nsLDAPPrefsModule.canUnload =
+function(compMgr)
+{
+    return true;
+}
+
+/* entrypoint */
+function NSGetModule(compMgr, fileSpec) {
+    return nsLDAPPrefsModule;
+}
+                                                                                                                                                                                                                                                                                  mozilla/components/import.xpt                                                                       100644    2600       0         6623  7475740453  15321  0                                                                                                    ustar   pcs                             system                                                                                                                                                                                                                 XPCOM
+TypeLib
+   “   "  A€                                                                                                    0                           <                           F                           T                           d                           u                À      F   ˆ        ë’A­ÁÓ©Â  Ì&Úc   ”       ¦?â›à59Ó¢  Ì&Úc  O      eE\  âÓ¢  Ì&Úc  ¦      ºP×ê€&Ó¢  Ì&Úc  C      TbO€?Ó¢  Ì&Úc        +›\ À#HÓ¢  Ì&Úc  ¥      ¶œtà58Ó¢  Ì&Úc  {      ‘©A`f¬Ó¢  Ì&Úc  i      {ÉãÀ#NÓ¢  Ì&Úc  Ê      ØÙ VÀMÓ¢  Ì&Úc  	`      	{                                                                                                                                                                                                                                                nsIAbCard nsIAddrDatabase nsIDOMWindowInternal nsIFileSpec nsIMdbRow nsIMsgAccount nsIOutputStream nsISupportsArray nsISupportsWString nsISupports nsIImportFieldMap  
+ €  e` €  r`    z€`‘    Ž€    ž€    ®€`    º€€    Æ€€‘    ß€`
+    î€€
+    ý€’ €’ €€‘    €’ €’ €‘€‘    &€’ €`‘    4€’ €‘`‘   €numMozFields mapSize GetFieldDescription SetFieldMapSize DefaultFieldMap GetFieldMap SetFieldMap SetFieldMapByDescription GetFieldActive SetFieldActive SetFieldValue SetFieldValueByDescription GetFieldValue GetFieldValueByDescription nsIImportAddressBooks  
+ 
+    `
+    @‘`
+     €’ `
+    1@’ @
+@
+    D€’ `’     U€’ €’     b€’ €’ €’ €
+@‘@‘@
+    t`    †€’     ˜€@
+`‘   €GetSupportsMultiple GetAutoFind GetNeedsFieldMap GetDefaultLocation FindAddressBooks InitFieldMap ImportAddressBook GetImportProgress SetSampleLocation GetSampleData nsIImportMimeEncode  
+    	€’ €’ €€    @
+`
+    `    -`
+    8€’ €’ €€    EncodeFile DoWork NumBytesProcessed DoEncoding Initialize nsIImportService  
+         €`    ,€€@‘@‘    :€€`‘    H€€`‘    ]€€`’     g€®`’     x`’     Š`’     ¥`’     »`’     Ð`’    í€€   €‘€   €DiscoverModules GetModuleCount GetModuleInfo GetModuleName GetModuleDescription GetModule GetModuleWithCID CreateNewFieldMap CreateNewMailboxDescriptor CreateNewABDescriptor CreateNewGenericMail CreateNewGenericAddressBooks SystemStringToUnicode SystemStringFromUnicode nsIImportModule  
+ €  h`‘ €  m`‘ €  y` €  ‚`
+    ’€`’ 
+   €name description supports supportsUpgrade GetImportInterface nsIImportGeneric  
+    €`’ 
+    '€€’ 
+    /€`    9`
+    G€’ 	€’ 	€
+`
+    S`
+    b`    n    €GetData SetData GetStatus WantsProgress BeginImport ContinueImport GetProgress CancelImport nsIImportABDescriptor  
+ €  ` @  € €  ` @  "€ €  &` @  +€    0`‘    A€‘ €  R`’  €  [`
+ @  b€
+   €identifier identifier ref ref size size GetPreferredName SetPreferredName fileSpec import import nsIImportSettings  
+    ¬@‘@’ `
+    ·€’     Ã@’ `
+   €AutoLocate SetLocation Import nsIImportMail  
+    	@’ @
+@
+    	2€’ `’     	@€’ €’ @‘@‘@
+    	N`   €GetDefaultLocation FindMailboxes ImportMailbox GetImportProgress nsIImportMailboxDescriptor  
+ €  	ò` @  	ý€ €  
+` @  
+€ €  
+` @  
+€    
+`‘    
+-€‘ €  
+<`
+ @  
+C€
+ €  
+J`’    €identifier identifier depth depth size size GetDisplayName SetDisplayName import import fileSpec                                                                                                              mozilla/components/libimport.so                                                                     100755    2600       0       500000  7475742762  15652  0                                                                                                    ustar   pcs                             system                                                                                                                                                                                                                 ƒ HÁ÷<            P  
+    @      @              0ã­½ÿ    ­½ÿ    sÿÿ   @sÿÿ  ÿÿÿÿÿÿÿÿð¤sÿÿ  .dynamic°­½ÿ  °­½ÿ        °                              .liblist@­½ÿ  @­½ÿ  Ð       @                             .rel.dyn	­½ÿ  	­½ÿ  °&      	                           €  .conflicÀ/­½ÿ  À/­½ÿ  0       À/                             .msym   ð/­½ÿ  ð/­½ÿ  P      ð/                            0.dynstr @?­½ÿ  @?­½ÿ  €F      @?                             .dynsym À…­½ÿ  À…­½ÿ  à-      À…                           @  .hash    ³­½ÿ   ³­½ÿ  °       ³                             .text   0Ú­½ÿ  0Ú­½ÿ  L     0Ú                              .init   À&¯½ÿ  À&¯½ÿ  `       À&                            €.fini    '¯½ÿ   '¯½ÿ  P        '                            .got     %sÿÿ   %sÿÿ  P
+       e                            .data     sÿÿ    sÿÿ          @                         @   .xdata  ðsÿÿ  ðsÿÿ  ð      ð]                           @.pdata  ÀÑ­½ÿ  ÀÑ­½ÿ  p      ÀÑ                          €.rdata   sÿÿ   sÿÿ  ð       A                            .rconst PÃ­½ÿ  PÃ­½ÿ  p      PÃ                             .sdata  à$sÿÿ  à$sÿÿ          àd              €            .sbss   P/sÿÿ  P/sÿÿ  `                       €            .bss    °0sÿÿ  °0sÿÿ  ð                                  €   .comment                                                                p           
+  p    +         p    Ì       
+  p    î         p    Ž             “         p    HÁ÷<      p    D¾êv      p    À/­½ÿ    p    	   ÿ    p       ÿ          ³­½ÿ         @?­½ÿ         À…­½ÿ    p    ð/­½ÿ  
+       vF  ÿ            ÿ          %sÿÿ    p    é  ÿ    p      ­½ÿ    p        ÿ         °&  ÿ            ÿ         	­½ÿ             ÿ    p    
+   ÿ  	  p    @­½ÿ            ÿ            ÿ            ÿ         +   ÿ         6   ÿ         B   ÿ         V   ÿ         d   ÿ         r   ÿ         ƒ   ÿ         À&¯½ÿ          '¯½ÿ    p        ÿ              ÿ     )½÷<Ý«©           Ú›÷<×s           @™÷<Êã>        +   C™÷<hZ¦¼        6   ?™÷<„fä#        B   8È‰ÝuP       V   û7b	›ò^       d   8‘ÖØ±l       r   â;U7Å¦Z`|       ƒ   Ü7ó}n¿                              0sÿÿ    _cxx¨sÿÿ        øsÿÿ    3std¸sÿÿ        sÿÿ        Psÿÿ        hsÿÿ        hsÿÿ       °sÿÿ        Èsÿÿ        0sÿÿ         sÿÿ        øsÿÿ        Àsÿÿ    td16psÿÿ    odecsÿÿ        Psÿÿ        ˆsÿÿ         sÿÿ        Psÿÿ        ˆsÿÿ        Xsÿÿ        @sÿÿ         sÿÿ        Øsÿÿ        (sÿÿ        psÿÿ        €sÿÿ    __T_ sÿÿ        Ðsÿÿ    me__à$sÿÿ    cxxeÀsÿÿ       ˆsÿÿ       0sÿÿ        àsÿÿ       sÿÿ       @sÿÿ        sÿÿ       Ðsÿÿ        €sÿÿ        
+sÿÿ        0sÿÿ        øsÿÿ        H
+sÿÿ        €
+sÿÿ        Ð
+sÿÿ        

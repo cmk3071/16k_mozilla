@@ -1,0 +1,471 @@
+>
+<!ENTITY Scirc '&#x015C;'>
+<!ENTITY scirc '&#x015D;'>
+<!ENTITY Scedil '&#x015E;'>
+<!ENTITY scedil '&#x015F;'>
+<!ENTITY Scaron '&#x0160;'>
+<!ENTITY scaron '&#x0161;'>
+<!ENTITY Tcedil '&#x0162;'>
+<!ENTITY tcedil '&#x0163;'>
+<!ENTITY Tcaron '&#x0164;'>
+<!ENTITY tcaron '&#x0165;'>
+<!ENTITY Tstrok '&#x0166;'>
+<!ENTITY tstrok '&#x0167;'>
+<!ENTITY Utilde '&#x0168;'>
+<!ENTITY utilde '&#x0169;'>
+<!ENTITY Umacr '&#x016A;'>
+<!ENTITY umacr '&#x016B;'>
+<!ENTITY Ubreve '&#x016C;'>
+<!ENTITY ubreve '&#x016D;'>
+<!ENTITY Uring '&#x016E;'>
+<!ENTITY uring '&#x016F;'>
+<!ENTITY Udblac '&#x0170;'>
+<!ENTITY udblac '&#x0171;'>
+<!ENTITY Uogon '&#x0172;'>
+<!ENTITY uogon '&#x0173;'>
+<!ENTITY Wcirc '&#x0174;'>
+<!ENTITY wcirc '&#x0175;'>
+<!ENTITY Ycirc '&#x0176;'>
+<!ENTITY ycirc '&#x0177;'>
+<!ENTITY Yuml '&#x0178;'>
+<!ENTITY Zacute '&#x0179;'>
+<!ENTITY zacute '&#x017A;'>
+<!ENTITY Zdot '&#x017B;'>
+<!ENTITY zdot '&#x017C;'>
+<!ENTITY Zcaron '&#x017D;'>
+<!ENTITY zcaron '&#x017E;'>
+<!ENTITY fnof '&#x0192;'>
+<!ENTITY gacute '&#x01F5;'>
+<!ENTITY epsiv '&#x025B;'>  <!ENTITY varepsilon '&#x025B;'>
+<!ENTITY circ '&#x02C6;'>
+<!ENTITY Hacek '&#x02C7;'>  <!ENTITY caron '&#x02C7;'>
+<!ENTITY Breve '&#x02D8;'>  <!ENTITY breve '&#x02D8;'>
+<!ENTITY DiacriticalDot '&#x02D9;'>  <!ENTITY dot '&#x02D9;'>
+<!ENTITY ring '&#x02DA;'>
+<!ENTITY ogon '&#x02DB;'>
+<!ENTITY DiacriticalTilde '&#x02DC;'>  <!ENTITY tilde '&#x02DC;'>
+<!ENTITY DiacriticalDoubleAcute '&#x02DD;'>  <!ENTITY dblac '&#x02DD;'>
+<!ENTITY Hat '&#x0302;'>
+<!ENTITY DownBreve '&#x0311;'>
+<!ENTITY UnderBar '&#x0332;'>
+<!ENTITY Alpha '&#x0391;'>
+<!ENTITY Beta '&#x0392;'>
+<!ENTITY Gamma '&#x0393;'>
+<!ENTITY Delta '&#x0394;'>
+<!ENTITY Epsilon '&#x0395;'>
+<!ENTITY Zeta '&#x0396;'>
+<!ENTITY Eta '&#x0397;'>
+<!ENTITY Theta '&#x0398;'>
+<!ENTITY Iota '&#x0399;'>
+<!ENTITY Kappa '&#x039A;'>
+<!ENTITY Lambda '&#x039B;'>
+<!ENTITY Mu '&#x039C;'>
+<!ENTITY Nu '&#x039D;'>
+<!ENTITY Xi '&#x039E;'>
+<!ENTITY Omicron '&#x039F;'>
+<!ENTITY Pi '&#x03A0;'>
+<!ENTITY Rho '&#x03A1;'>
+<!ENTITY Sigma '&#x03A3;'>
+<!ENTITY Tau '&#x03A4;'>
+<!ENTITY Upsilon '&#x03A5;'>
+<!ENTITY Phi '&#x03A6;'>
+<!ENTITY Chi '&#x03A7;'>
+<!ENTITY Psi '&#x03A8;'>
+<!ENTITY Omega '&#x03A9;'>
+<!ENTITY alpha '&#x03B1;'>
+<!ENTITY beta '&#x03B2;'>
+<!ENTITY gamma '&#x03B3;'>
+<!ENTITY delta '&#x03B4;'>
+<!ENTITY epsi '&#x03B5;'>  <!ENTITY epsilon '&#x03B5;'>  <!ENTITY straightepsilon '&#x03B5;'>
+<!ENTITY zeta '&#x03B6;'>
+<!ENTITY eta '&#x03B7;'>
+<!ENTITY theta '&#x03B8;'>
+<!ENTITY iota '&#x03B9;'>
+<!ENTITY kappa '&#x03BA;'>
+<!ENTITY lambda '&#x03BB;'>
+<!ENTITY mu '&#x03BC;'>
+<!ENTITY nu '&#x03BD;'>
+<!ENTITY xi '&#x03BE;'>
+<!ENTITY omicron '&#x03BF;'>
+<!ENTITY pi '&#x03C0;'>
+<!ENTITY rho '&#x03C1;'>
+<!ENTITY sigmaf '&#x03C2;'>  <!ENTITY sigmav '&#x03C2;'>  <!ENTITY varsigma '&#x03C2;'>
+<!ENTITY sigma '&#x03C3;'>
+<!ENTITY tau '&#x03C4;'>
+<!ENTITY upsi '&#x03C5;'>  <!ENTITY upsilon '&#x03C5;'>
+<!ENTITY phi '&#x03C6;'>  <!ENTITY straightphi '&#x03C6;'>
+<!ENTITY chi '&#x03C7;'>
+<!ENTITY psi '&#x03C8;'>
+<!ENTITY omega '&#x03C9;'>
+<!ENTITY thetasym '&#x03D1;'>  <!ENTITY thetav '&#x03D1;'>  <!ENTITY vartheta '&#x03D1;'>
+<!ENTITY Upsi '&#x03D2;'>  <!ENTITY Upsilon '&#x03D2;'>  <!ENTITY upsih '&#x03D2;'>
+<!ENTITY phiv '&#x03D5;'>  <!ENTITY varphi '&#x03D5;'>
+<!ENTITY piv '&#x03D6;'>  <!ENTITY varpi '&#x03D6;'>
+<!ENTITY Gammad '&#x03DC;'>  <!ENTITY digamma '&#x03DC;'>  <!ENTITY gammad '&#x03DC;'>
+<!ENTITY kappav '&#x03F0;'>  <!ENTITY varkappa '&#x03F0;'>
+<!ENTITY rhov '&#x03F1;'>  <!ENTITY varrho '&#x03F1;'>
+<!ENTITY backepsilon '&#x03F6;'>  <!ENTITY bepsi '&#x03F6;'>
+<!ENTITY IOcy '&#x0401;'>
+<!ENTITY DJcy '&#x0402;'>
+<!ENTITY GJcy '&#x0403;'>
+<!ENTITY Jukcy '&#x0404;'>
+<!ENTITY DScy '&#x0405;'>
+<!ENTITY Iukcy '&#x0406;'>
+<!ENTITY YIcy '&#x0407;'>
+<!ENTITY Jsercy '&#x0408;'>
+<!ENTITY LJcy '&#x0409;'>
+<!ENTITY NJcy '&#x040A;'>
+<!ENTITY TSHcy '&#x040B;'>
+<!ENTITY KJcy '&#x040C;'>
+<!ENTITY Ubrcy '&#x040E;'>
+<!ENTITY DZcy '&#x040F;'>
+<!ENTITY Acy '&#x0410;'>
+<!ENTITY Bcy '&#x0411;'>
+<!ENTITY Vcy '&#x0412;'>
+<!ENTITY Gcy '&#x0413;'>
+<!ENTITY Dcy '&#x0414;'>
+<!ENTITY IEcy '&#x0415;'>
+<!ENTITY ZHcy '&#x0416;'>
+<!ENTITY Zcy '&#x0417;'>
+<!ENTITY Icy '&#x0418;'>
+<!ENTITY Jcy '&#x0419;'>
+<!ENTITY Kcy '&#x041A;'>
+<!ENTITY Lcy '&#x041B;'>
+<!ENTITY Mcy '&#x041C;'>
+<!ENTITY Ncy '&#x041D;'>
+<!ENTITY Ocy '&#x041E;'>
+<!ENTITY Pcy '&#x041F;'>
+<!ENTITY Rcy '&#x0420;'>
+<!ENTITY Scy '&#x0421;'>
+<!ENTITY Tcy '&#x0422;'>
+<!ENTITY Ucy '&#x0423;'>
+<!ENTITY Fcy '&#x0424;'>
+<!ENTITY KHcy '&#x0425;'>
+<!ENTITY TScy '&#x0426;'>
+<!ENTITY CHcy '&#x0427;'>
+<!ENTITY SHcy '&#x0428;'>
+<!ENTITY SHCHcy '&#x0429;'>
+<!ENTITY HARDcy '&#x042A;'>
+<!ENTITY Ycy '&#x042B;'>
+<!ENTITY SOFTcy '&#x042C;'>
+<!ENTITY Ecy '&#x042D;'>
+<!ENTITY YUcy '&#x042E;'>
+<!ENTITY YAcy '&#x042F;'>
+<!ENTITY acy '&#x0430;'>
+<!ENTITY bcy '&#x0431;'>
+<!ENTITY vcy '&#x0432;'>
+<!ENTITY gcy '&#x0433;'>
+<!ENTITY dcy '&#x0434;'>
+<!ENTITY iecy '&#x0435;'>
+<!ENTITY zhcy '&#x0436;'>
+<!ENTITY zcy '&#x0437;'>
+<!ENTITY icy '&#x0438;'>
+<!ENTITY jcy '&#x0439;'>
+<!ENTITY kcy '&#x043A;'>
+<!ENTITY lcy '&#x043B;'>
+<!ENTITY mcy '&#x043C;'>
+<!ENTITY ncy '&#x043D;'>
+<!ENTITY ocy '&#x043E;'>
+<!ENTITY pcy '&#x043F;'>
+<!ENTITY rcy '&#x0440;'>
+<!ENTITY scy '&#x0441;'>
+<!ENTITY tcy '&#x0442;'>
+<!ENTITY ucy '&#x0443;'>
+<!ENTITY fcy '&#x0444;'>
+<!ENTITY khcy '&#x0445;'>
+<!ENTITY tscy '&#x0446;'>
+<!ENTITY chcy '&#x0447;'>
+<!ENTITY shcy '&#x0448;'>
+<!ENTITY shchcy '&#x0449;'>
+<!ENTITY hardcy '&#x044A;'>
+<!ENTITY ycy '&#x044B;'>
+<!ENTITY softcy '&#x044C;'>
+<!ENTITY ecy '&#x044D;'>
+<!ENTITY yucy '&#x044E;'>
+<!ENTITY yacy '&#x044F;'>
+<!ENTITY iocy '&#x0451;'>
+<!ENTITY djcy '&#x0452;'>
+<!ENTITY gjcy '&#x0453;'>
+<!ENTITY jukcy '&#x0454;'>
+<!ENTITY dscy '&#x0455;'>
+<!ENTITY iukcy '&#x0456;'>
+<!ENTITY yicy '&#x0457;'>
+<!ENTITY jsercy '&#x0458;'>
+<!ENTITY ljcy '&#x0459;'>
+<!ENTITY njcy '&#x045A;'>
+<!ENTITY tshcy '&#x045B;'>
+<!ENTITY kjcy '&#x045C;'>
+<!ENTITY ubrcy '&#x045E;'>
+<!ENTITY dzcy '&#x045F;'>
+<!ENTITY Ascr '&#xEF35;'>
+<!ENTITY Cscr '&#xEF36;'>
+<!ENTITY Dscr '&#xEF37;'>
+<!ENTITY Gscr '&#xEF38;'>
+<!ENTITY Jscr '&#xEF39;'>
+<!ENTITY Kscr '&#xEF3A;'>
+<!ENTITY Nscr '&#xEF3B;'>
+<!ENTITY Oscr '&#xEF3C;'>
+<!ENTITY Pscr '&#xEF3D;'>
+<!ENTITY Qscr '&#xEF3E;'>
+<!ENTITY Sscr '&#xEF3F;'>
+<!ENTITY Tscr '&#xEF40;'>
+<!ENTITY Uscr '&#xEF41;'>
+<!ENTITY Vscr '&#xEF42;'>
+<!ENTITY Wscr '&#xEF43;'>
+<!ENTITY Xscr '&#xEF44;'>
+<!ENTITY Yscr '&#xEF45;'>
+<!ENTITY Zscr '&#xEF46;'>
+<!ENTITY ascr '&#xEF47;'>
+<!ENTITY bscr '&#xEF48;'>
+<!ENTITY cscr '&#xEF49;'>
+<!ENTITY dscr '&#xEF4A;'>
+<!ENTITY fscr '&#xEF4B;'>
+<!ENTITY hscr '&#xEF4C;'>
+<!ENTITY iscr '&#xEF4D;'>
+<!ENTITY jscr '&#xEF4E;'>
+<!ENTITY kscr '&#xEF4F;'>
+<!ENTITY mscr '&#xEF50;'>
+<!ENTITY nscr '&#xEF51;'>
+<!ENTITY pscr '&#xEF52;'>
+<!ENTITY qscr '&#xEF53;'>
+<!ENTITY rscr '&#xEF54;'>
+<!ENTITY sscr '&#xEF55;'>
+<!ENTITY tscr '&#xEF56;'>
+<!ENTITY uscr '&#xEF57;'>
+<!ENTITY vscr '&#xEF58;'>
+<!ENTITY wscr '&#xEF59;'>
+<!ENTITY xscr '&#xEF5A;'>
+<!ENTITY yscr '&#xEF5B;'>
+<!ENTITY zscr '&#xEF5C;'>
+<!ENTITY Afr '&#xEF5D;'>
+<!ENTITY Bfr '&#xEF5E;'>
+<!ENTITY Dfr '&#xEF5F;'>
+<!ENTITY Efr '&#xEF60;'>
+<!ENTITY Ffr '&#xEF61;'>
+<!ENTITY Gfr '&#xEF62;'>
+<!ENTITY Jfr '&#xEF63;'>
+<!ENTITY Kfr '&#xEF64;'>
+<!ENTITY Lfr '&#xEF65;'>
+<!ENTITY Mfr '&#xEF66;'>
+<!ENTITY Nfr '&#xEF67;'>
+<!ENTITY Ofr '&#xEF68;'>
+<!ENTITY Pfr '&#xEF69;'>
+<!ENTITY Qfr '&#xEF6A;'>
+<!ENTITY Sfr '&#xEF6B;'>
+<!ENTITY Tfr '&#xEF6C;'>
+<!ENTITY Ufr '&#xEF6D;'>
+<!ENTITY Vfr '&#xEF6E;'>
+<!ENTITY Wfr '&#xEF6F;'>
+<!ENTITY Xfr '&#xEF70;'>
+<!ENTITY Yfr '&#xEF71;'>
+<!ENTITY afr '&#xEF72;'>
+<!ENTITY bfr '&#xEF73;'>
+<!ENTITY cfr '&#xEF74;'>
+<!ENTITY dfr '&#xEF75;'>
+<!ENTITY efr '&#xEF76;'>
+<!ENTITY ffr '&#xEF77;'>
+<!ENTITY gfr '&#xEF78;'>
+<!ENTITY hfr '&#xEF79;'>
+<!ENTITY ifr '&#xEF7A;'>
+<!ENTITY jfr '&#xEF7B;'>
+<!ENTITY kfr '&#xEF7C;'>
+<!ENTITY lfr '&#xEF7D;'>
+<!ENTITY mfr '&#xEF7E;'>
+<!ENTITY nfr '&#xEF7F;'>
+<!ENTITY ofr '&#xEF80;'>
+<!ENTITY pfr '&#xEF81;'>
+<!ENTITY qfr '&#xEF82;'>
+<!ENTITY rfr '&#xEF83;'>
+<!ENTITY sfr '&#xEF84;'>
+<!ENTITY tfr '&#xEF85;'>
+<!ENTITY ufr '&#xEF86;'>
+<!ENTITY vfr '&#xEF87;'>
+<!ENTITY wfr '&#xEF88;'>
+<!ENTITY xfr '&#xEF89;'>
+<!ENTITY yfr '&#xEF8A;'>
+<!ENTITY zfr '&#xEF8B;'>
+<!ENTITY Aopf '&#xEF8C;'>
+<!ENTITY Bopf '&#xEF8D;'>
+<!ENTITY Dopf '&#xEF8E;'>
+<!ENTITY Eopf '&#xEF8F;'>
+<!ENTITY Fopf '&#xEF90;'>
+<!ENTITY Gopf '&#xEF91;'>
+<!ENTITY Iopf '&#xEF92;'>
+<!ENTITY Jopf '&#xEF93;'>
+<!ENTITY Kopf '&#xEF94;'>
+<!ENTITY Lopf '&#xEF95;'>  <!ENTITY imped '&#xEF95;'>
+<!ENTITY Mopf '&#xEF96;'>
+<!ENTITY Oopf '&#xEF97;'>
+<!ENTITY Sopf '&#xEF98;'>
+<!ENTITY Topf '&#xEF99;'>
+<!ENTITY Uopf '&#xEF9A;'>
+<!ENTITY Vopf '&#xEF9B;'>
+<!ENTITY Wopf '&#xEF9C;'>
+<!ENTITY Xopf '&#xEF9D;'>
+<!ENTITY Yopf '&#xEF9E;'>
+<!ENTITY aopf '&#xEF9F;'>
+<!ENTITY bopf '&#xEFA0;'>
+<!ENTITY copf '&#xEFA1;'>
+<!ENTITY dopf '&#xEFA2;'>
+<!ENTITY eopf '&#xEFA3;'>
+<!ENTITY fopf '&#xEFA4;'>
+<!ENTITY gopf '&#xEFA5;'>
+<!ENTITY hopf '&#xEFA6;'>
+<!ENTITY iopf '&#xEFA7;'>
+<!ENTITY jopf '&#xEFA8;'>
+<!ENTITY kopf '&#xEFA9;'>
+<!ENTITY lopf '&#xEFAA;'>
+<!ENTITY mopf '&#xEFAB;'>
+<!ENTITY nopf '&#xEFAC;'>
+<!ENTITY oopf '&#xEFAD;'>
+<!ENTITY popf '&#xEFAE;'>
+<!ENTITY qopf '&#xEFAF;'>
+<!ENTITY ropf '&#xEFB0;'>
+<!ENTITY sopf '&#xEFB1;'>
+<!ENTITY topf '&#xEFB2;'>
+<!ENTITY uopf '&#xEFB3;'>
+<!ENTITY vopf '&#xEFB4;'>
+<!ENTITY wopf '&#xEFB5;'>
+<!ENTITY xopf '&#xEFB6;'>
+<!ENTITY yopf '&#xEFB7;'>
+<!ENTITY zopf '&#xEFB8;'>
+<!ENTITY ensp '&#x2002;'>
+<!ENTITY emsp '&#x2003;'>
+<!ENTITY emsp13 '&#x2004;'>
+<!ENTITY emsp14 '&#x2005;'>
+<!ENTITY NegativeThickSpace '&#xEEF1;'>
+<!ENTITY numsp '&#x2007;'>
+<!ENTITY puncsp '&#x2008;'>
+<!ENTITY ThinSpace '&#x2009;'>  <!ENTITY thinsp '&#x2009;'>
+<!ENTITY ThickSpace '&#xEEF2;'>
+<!ENTITY NegativeThinSpace '&#xEEF3;'>
+<!ENTITY VeryThinSpace '&#x200A;'>  <!ENTITY hairsp '&#x200A;'>
+<!ENTITY NegativeVeryThinSpace '&#xEEF4;'>
+<!ENTITY InvisibleComma '&#x200B;'>  <!ENTITY ZeroWidthSpace '&#x200B;'>  <!ENTITY ic '&#x200B;'>
+<!ENTITY zwnj '&#x200C;'>
+<!ENTITY zwj '&#x200D;'>
+<!ENTITY lrm '&#x200E;'>
+<!ENTITY rlm '&#x200F;'>
+<!ENTITY dash '&#x2010;'>  <!ENTITY hyphen '&#x2010;'>
+<!ENTITY ndash '&#x2013;'>
+<!ENTITY mdash '&#x2014;'>
+<!ENTITY horbar '&#x2015;'>
+<!ENTITY Verbar '&#x2016;'>  <!ENTITY Vert '&#x2016;'>
+<!ENTITY OpenCurlyQuote '&#x2018;'>  <!ENTITY lsquo '&#x2018;'>
+<!ENTITY CloseCurlyQuote '&#x2019;'>  <!ENTITY rsquo '&#x2019;'>  <!ENTITY rsquor '&#x2019;'>
+<!ENTITY lsquor '&#x201A;'>  <!ENTITY sbquo '&#x201A;'>
+<!ENTITY OpenCurlyDoubleQuote '&#x201C;'>  <!ENTITY ldquo '&#x201C;'>
+<!ENTITY CloseCurlyDoubleQuote '&#x201D;'>  <!ENTITY rdquo '&#x201D;'>  <!ENTITY rdquor '&#x201D;'>
+<!ENTITY bdquo '&#x201E;'>  <!ENTITY ldquor '&#x201E;'>
+<!ENTITY dagger '&#x2020;'>
+<!ENTITY Dagger '&#x2021;'>  <!ENTITY ddagger '&#x2021;'>
+<!ENTITY bull '&#x2022;'>  <!ENTITY bullet '&#x2022;'>
+<!ENTITY nldr '&#x2025;'>
+<!ENTITY hellip '&#x2026;'>  <!ENTITY mldr '&#x2026;'>
+<!ENTITY permil '&#x2030;'>
+<!ENTITY pertenk '&#x2031;'>
+<!ENTITY prime '&#x2032;'>
+<!ENTITY Prime '&#x2033;'>
+<!ENTITY tprime '&#x2034;'>
+<!ENTITY backprime '&#x2035;'>  <!ENTITY bprime '&#x2035;'>
+<!ENTITY lsaquo '&#x2039;'>
+<!ENTITY rsaquo '&#x203A;'>
+<!ENTITY oline '&#x203E;'>
+<!ENTITY caret '&#x2041;'>
+<!ENTITY hybull '&#x2043;'>
+<!ENTITY frasl '&#x2044;'>
+<!ENTITY bsemi '&#x204F;'>
+<!ENTITY qprime '&#x2057;'>
+<!ENTITY MediumSpace '&#x205F;'>
+<!ENTITY NegativeMediumSpace '&#xEEF5;'>
+<!ENTITY ApplyFunction '&#x2061;'>  <!ENTITY af '&#x2061;'>
+<!ENTITY InvisibleTimes '&#x2062;'>  <!ENTITY it '&#x2062;'>
+<!ENTITY euro '&#x20AC;'>
+<!ENTITY TripleDot '&#x20DB;'>  <!ENTITY tdot '&#x20DB;'>
+<!ENTITY DotDot '&#x20DC;'>
+<!ENTITY Copf '&#x2102;'>  <!ENTITY complexes '&#x2102;'>
+<!ENTITY incare '&#x2105;'>
+<!ENTITY gscr '&#x210A;'>
+<!ENTITY HilbertSpace '&#x210B;'>  <!ENTITY Hscr '&#x210B;'>  <!ENTITY hamilt '&#x210B;'>
+<!ENTITY Hfr '&#x210C;'>  <!ENTITY Poincareplane '&#x210C;'>
+<!ENTITY Hopf '&#x210D;'>  <!ENTITY quaternions '&#x210D;'>
+<!ENTITY planckh '&#x210E;'>
+<!ENTITY hslash '&#x210F;'>  <!ENTITY plankv '&#x210F;'>
+<!ENTITY hbar '&#xEEF6;'>  <!ENTITY planck '&#xEEF6;'>
+<!ENTITY Iscr '&#x2110;'>  <!ENTITY imagline '&#x2110;'>
+<!ENTITY Ifr '&#x2111;'>  <!ENTITY Im '&#x2111;'>  <!ENTITY image '&#x2111;'>  <!ENTITY imagpart '&#x2111;'>
+<!ENTITY Laplacetrf '&#x2112;'>  <!ENTITY Lscr '&#x2112;'>  <!ENTITY lagran '&#x2112;'>
+<!ENTITY ell '&#x2113;'>  <!ENTITY lscr '&#x2113;'>
+<!ENTITY Nopf '&#x2115;'>  <!ENTITY naturals '&#x2115;'>
+<!ENTITY numero '&#x2116;'>
+<!ENTITY copysr '&#x2117;'>
+<!ENTITY weierp '&#x2118;'>  <!ENTITY wp '&#x2118;'>
+<!ENTITY Popf '&#x2119;'>  <!ENTITY primes '&#x2119;'>
+<!ENTITY Qopf '&#x211A;'>  <!ENTITY rationals '&#x211A;'>
+<!ENTITY Rscr '&#x211B;'>  <!ENTITY realine '&#x211B;'>
+<!ENTITY Re '&#x211C;'>  <!ENTITY Rfr '&#x211C;'>  <!ENTITY real '&#x211C;'>  <!ENTITY realpart '&#x211C;'>
+<!ENTITY Ropf '&#x211D;'>  <!ENTITY reals '&#x211D;'>
+<!ENTITY rx '&#x211E;'>
+<!ENTITY trade '&#x2122;'>
+<!ENTITY Zopf '&#x2124;'>  <!ENTITY integers '&#x2124;'>
+<!ENTITY ohm '&#x2126;'>
+<!ENTITY mho '&#x2127;'>
+<!ENTITY Zfr '&#x2128;'>  <!ENTITY zeetrf '&#x2128;'>
+<!ENTITY iiota '&#x2129;'>
+<!ENTITY angst '&#x212B;'>
+<!ENTITY Bernoullis '&#x212C;'>  <!ENTITY Bscr '&#x212C;'>  <!ENTITY bernou '&#x212C;'>
+<!ENTITY Cayleys '&#x212D;'>  <!ENTITY Cfr '&#x212D;'>
+<!ENTITY escr '&#x212F;'>
+<!ENTITY Escr '&#x2130;'>  <!ENTITY expectation '&#x2130;'>
+<!ENTITY Fouriertrf '&#x2131;'>  <!ENTITY Fscr '&#x2131;'>
+<!ENTITY Mellintrf '&#x2133;'>  <!ENTITY Mscr '&#x2133;'>  <!ENTITY phmmat '&#x2133;'>
+<!ENTITY order '&#x2134;'>  <!ENTITY orderof '&#x2134;'>  <!ENTITY oscr '&#x2134;'>
+<!ENTITY alefsym '&#x2135;'>  <!ENTITY aleph '&#x2135;'>
+<!ENTITY beth '&#x2136;'>
+<!ENTITY gimel '&#x2137;'>
+<!ENTITY daleth '&#x2138;'>
+<!ENTITY CapitalDifferentialD '&#x2145;'>  <!ENTITY DD '&#x2145;'>
+<!ENTITY DifferentialD '&#x2146;'>  <!ENTITY dd '&#x2146;'>
+<!ENTITY ExponentialE '&#x2147;'>  <!ENTITY ee '&#x2147;'>  <!ENTITY exponentiale '&#x2147;'>
+<!ENTITY ImaginaryI '&#x2148;'>  <!ENTITY ii '&#x2148;'>
+<!ENTITY frac13 '&#x2153;'>
+<!ENTITY frac23 '&#x2154;'>
+<!ENTITY frac15 '&#x2155;'>
+<!ENTITY frac25 '&#x2156;'>
+<!ENTITY frac35 '&#x2157;'>
+<!ENTITY frac45 '&#x2158;'>
+<!ENTITY frac16 '&#x2159;'>
+<!ENTITY frac56 '&#x215A;'>
+<!ENTITY frac18 '&#x215B;'>
+<!ENTITY frac38 '&#x215C;'>
+<!ENTITY frac58 '&#x215D;'>
+<!ENTITY frac78 '&#x215E;'>
+<!ENTITY LeftArrow '&#x2190;'>  <!ENTITY larr '&#x2190;'>  <!ENTITY leftarrow '&#x2190;'>
+<!ENTITY ShortLeftArrow '&#xEEF7;'>  <!ENTITY slarr '&#xEEF7;'>
+<!ENTITY UpArrow '&#x2191;'>  <!ENTITY uarr '&#x2191;'>  <!ENTITY uparrow '&#x2191;'>
+<!ENTITY RightArrow '&#x2192;'>  <!ENTITY rarr '&#x2192;'>  <!ENTITY rightarrow '&#x2192;'>
+<!ENTITY ShortRightArrow '&#xEEF8;'>  <!ENTITY srarr '&#xEEF8;'>
+<!ENTITY DownArrow '&#x2193;'>  <!ENTITY darr '&#x2193;'>  <!ENTITY downarrow '&#x2193;'>
+<!ENTITY LeftRightArrow '&#x2194;'>  <!ENTITY harr '&#x2194;'>  <!ENTITY leftrightarrow '&#x2194;'>
+<!ENTITY UpDownArrow '&#x2195;'>  <!ENTITY updownarrow '&#x2195;'>  <!ENTITY varr '&#x2195;'>
+<!ENTITY UpperLeftArrow '&#x2196;'>  <!ENTITY nwarr '&#x2196;'>  <!ENTITY nwarrow '&#x2196;'>
+<!ENTITY UpperRightArrow '&#x2197;'>  <!ENTITY nearr '&#x2197;'>  <!ENTITY nearrow '&#x2197;'>
+<!ENTITY LowerRightArrow '&#x2198;'>  <!ENTITY searr '&#x2198;'>  <!ENTITY searrow '&#x2198;'>
+<!ENTITY LowerLeftArrow '&#x2199;'>  <!ENTITY swarr '&#x2199;'>  <!ENTITY swarrow '&#x2199;'>
+<!ENTITY nlarr '&#x219A;'>  <!ENTITY nleftarrow '&#x219A;'>
+<!ENTITY nrarr '&#x219B;'>  <!ENTITY nrightarrow '&#x219B;'>
+<!ENTITY rarrw '&#x219D;'>  <!ENTITY rightsquigarrow '&#x219D;'>
+<!ENTITY nrarrw '&#xEEF9;'>
+<!ENTITY Larr '&#x219E;'>  <!ENTITY twoheadleftarrow '&#x219E;'>
+<!ENTITY Uarr '&#x219F;'>
+<!ENTITY Rarr '&#x21A0;'>  <!ENTITY twoheadrightarrow '&#x21A0;'>
+<!ENTITY Darr '&#x21A1;'>
+<!ENTITY larrtl '&#x21A2;'>  <!ENTITY leftarrowtail '&#x21A2;'>
+<!ENTITY rarrtl '&#x21A3;'>  <!ENTITY ratail '&#x21A3;'>  <!ENTITY rightarrowtail '&#x21A3;'>
+<!ENTITY LeftTeeArrow '&#x21A4;'>  <!ENTITY mapstoleft '&#x21A4;'>
+<!ENTITY UpTeeArrow '&#x21A5;'>  <!ENTITY mapstoup '&#x21A5;'>
+<!ENTITY RightTeeArrow '&#x21A6;'>  <!ENTITY map '&#x21A6;'>  <!ENTITY mapsto '&#x21A6;'>
+<!ENTITY DownTeeArrow '&#x21A7;'>  <!ENTITY mapstodown '&#x21A7;'>
+<!ENTITY hookleftarrow '&#x21A9;'>  <!ENTITY larrhk '&#x21A9;'>
+<!ENTITY hookrightarrow '&#x21AA;'>  <!ENTITY rarrhk '&#x21AA;'>
+<!ENTITY larrlp '&#x21AB;'>  <!ENTITY

@@ -1,0 +1,466 @@
+lling the server.
+    _inProgress: false,
+    get inProgress() { return this._inProgress; },
+
+    // nsIStreamListener interface, so's we know about the pending request.
+    onStartRequest: function(channel, ctxt) { 
+        debug('Start Request') 
+    }, // Do exactly nada.
+
+    // End of the request
+    onStopRequest: function(channel, ctxt, status, errorMsg) {
+        debug('Stop Request');
+        if (!this._inProgress) return; // No longer interested.
+
+        this._inProgress = false;
+        this._parser = null;
+        
+        if (status) {
+            debug('Non-zero status: (' + status.toString(16) + ') ' + errorMsg);
+            this._status = status;
+            this._errorMsg = errorMsg;
+            try { this._listener.onError(this, ctxt, status, errorMsg); }
+            catch (ex) {
+                debug('Exception in listener.onError: ' + ex);
+            }
+            return;
+        }
+
+        // All done.
+        debug('Parse finished');
+        if (this._foundFault) {
+            try {
+                this._fault = createInstance(XMLRPCFAULT_CONTRACTID,
+                    'nsIXmlRpcFault');
+                this._fault.init(this._result.getValue('faultCode').data,
+                    this._result.getValue('faultString').data);
+                this._result = null;
+            } catch(e) {
+                this._fault = null;
+                this._result = null;
+                throw Components.Exception('Could not parse response');
+                try { 
+                    this._listener.onError(this, ctxt, 
+                        Components.results.NS_ERROR_FAIL, 
+                        'Server returned invalid Fault');
+                }
+                catch(ex) {
+                    debug('Exception in listener.onError: ' + ex);
+                }
+            }
+            debug('Fault: ' + this._fault);
+            try { this._listener.onFault(this, ctxt, this._fault); }
+            catch(ex) {
+                debug('Exception in listener.onFault: ' + ex);
+            }
+        } else {
+            debug('Result: ' + this._result);
+            try { 
+                this._listener.onResult(this, ctxt, this._result);
+            } catch (ex) {
+                debug('Exception in listener.onResult: ' + ex);
+            }
+        }
+    },
+
+    _parser: null,
+    _foundFault: false,
+    
+    // Houston, we have data.
+    onDataAvailable: function(channel, ctxt, inStr, sourceOffset, count) {
+        debug('Data available (' + sourceOffset + ', ' + count + ')');
+        if (!this._inProgress) return; // No longer interested.
+
+        if (!this._seenStart) {
+            // First time round
+            this._seenStart = true;
+
+            // Store request status and message.
+            channel = channel
+                .QueryInterface(Components.interfaces.nsIHttpChannel);
+            this._responseStatus = channel.responseStatus;
+            this._responseString = channel.responseString;
+
+            // Check for a 200 response.
+            if (channel.responseStatus != 200) {
+                this._status = Components.results.NS_ERROR_FAILURE;
+                this._errorMsg = 'Server returned unexpected status ' +
+                    channel.responseStatus;
+                this._inProgress = false;
+                try {
+                    this._listener.onError(this, ctxt,
+                        Components.results.NS_ERROR_FAILURE,
+                        'Server returned unexpected status ' +
+                            channel.responseStatus);
+                } catch (ex) {
+                    debug('Exception in listener.onError: ' + ex);
+                }
+                return;
+            }
+
+            // check content type
+            if (channel.contentType != 'text/xml') {
+                this._status = Components.results.NS_ERROR_FAILURE;
+                this._errorMsg = 'Server returned unexpected content-type ' +
+                    channel.contentType;
+                this._inProgress = false;
+                try {
+                    this._listener.onError(this, ctxt,
+                        Components.results.NS_ERROR_FAILURE,
+                        'Server returned unexpected content-type ' +
+                            channel.contentType);
+                } catch (ex) {
+                    debug('Exception in listener.onError: ' + ex);
+                }
+                return;
+            }
+
+            debug('Viable response. Let\'s parse!');
+            debug('Content length = ' + channel.contentLength);
+            
+            this._parser = new SimpleXMLParser(toScriptableStream(inStr),
+                channel.contentLength);
+            this._parser.setDocumentHandler(this);
+
+            // Make sure state is clean
+            this._valueStack = [];
+            this._currValue = null;
+            this._cdata = null;
+            this._foundFault = false;
+        }
+        
+        debug('Cranking up the parser, window = ' + count);
+        try {
+            this._parser.parse(count);
+        } catch(ex) {
+            debug('Parser exception: ' + ex);
+            this._status = ex.result;
+            this._errorMsg = ex.message;
+            try {
+                this._listener.onError(this, ctxt, ex.result, ex.message);
+            } catch(ex) {
+                debug('Exception in listener.onError: ' + ex);
+            }
+            this._inProgress = false;
+            this._parser = null;
+        }
+
+    },
+
+    _fault: null,
+    _result: null,
+    _responseStatus: null,
+    _responseString: null,
+
+    get fault() { return this._fault; },
+    get result() { return this._result; },
+    get responseStatus() { return this._responseStatus; },
+    get responseString() { return this._responseString; },
+
+    /* Convenience. Create an appropriate XPCOM object for a given type */
+    INT:      1,
+    BOOLEAN:  2,
+    STRING:   3,
+    DOUBLE:   4,
+    DATETIME: 5,
+    ARRAY:    6,
+    STRUCT:   7,
+    BASE64:   8, // Not part of nsIXmlRpcClient interface, internal use.
+    createType: function(type, uuid) {
+        const SUPPORTSID = '@mozilla.org/supports-';
+        switch(type) {
+            case this.INT:
+                uuid.value = Components.interfaces.nsISupportsPRInt32
+                return createInstance(SUPPORTSID + 'PRInt32;1',
+                    'nsISupportsPRInt32');
+
+            case this.BOOLEAN:
+                uuid.value = Components.interfaces.nsISupportsPRBool
+                return createInstance(SUPPORTSID + 'PRBool;1',
+                    'nsISupportsPRBool');
+
+            case this.STRING:
+                uuid.value = Components.interfaces.nsISupportsString
+                return createInstance(SUPPORTSID + 'string;1',
+                    'nsISupportsString');
+
+            case this.DOUBLE:
+                uuid.value = Components.interfaces.nsISupportsDouble
+                return createInstance(SUPPORTSID + 'double;1',
+                    'nsISupportsDouble');
+
+            case this.DATETIME:
+                uuid.value = Components.interfaces.nsISupportsPRTime
+                return createInstance(SUPPORTSID + 'PRTime;1',
+                    'nsISupportsPRTime');
+
+            case this.ARRAY:
+                uuid.value = Components.interfaces.nsISupportsArray
+                return createInstance(SUPPORTSID + 'array;1',
+                    'nsISupportsArray');
+
+            case this.STRUCT:
+                uuid.value = Components.interfaces.nsIDictionary
+                return createInstance('@mozilla.org/dictionary;1', 
+                    'nsIDictionary');
+
+            default: throw Components.Exception('Unsupported type');
+        }
+    },
+
+    // nsISupports interface
+    QueryInterface: function(iid) {
+        if (!iid.equals(Components.interfaces.nsISupports) &&
+            !iid.equals(XMLRPCCLIENT_IID) &&
+            !iid.equals(Components.interfaces.nsIXmlRpcClientListener) &&
+            !iid.equals(Components.interfaces.nsIRequestObserver) &&
+            !iid.equals(Components.interfaces.nsIStreamListener) &&
+            !iid.equals(Components.interfaces.nsIInterfaceRequestor))
+            throw Components.results.NS_ERROR_NO_INTERFACE;
+        return this;
+    },
+
+    // nsIInterfaceRequester interface
+    getInterface: function(iid, result){
+        if (iid.equals(Components.interfaces.nsIAuthPrompt)){
+            return this;
+        }
+        return Components.results.NS_ERROR_NO_INTERFACE;
+    },
+
+    // nsIAuthPrompt interface
+    _passwordTried: false,
+    promptUsernameAndPassword: function(dialogTitle, text, passwordRealm,
+                                        savePassword, user, pwd){
+
+        if (this._useAuth){
+            if (this._passwordTried){
+                try { 
+                    this._listener.onError(this, ctxt, 
+                        Components.results.NS_ERROR_FAIL, 
+                        'Server returned invalid Fault');
+                }
+                catch(ex) {
+                    debug('Exception in listener.onError: ' + ex);
+                }
+                return false;
+            }
+            user.value = this._username;
+            pwd.value = this._password;
+            this._passwordTried = true;
+            return true;
+        }
+        return false;
+    },
+
+    /* Generate the XML-RPC request body */
+    _generateRequestBody: function(writer, methodName, methodArgs) {
+        writer.startElement('methodCall');
+
+        writer.startElement('methodName');
+        writer.write(methodName);
+        writer.endElement('methodName');
+
+        writer.startElement('params');
+        for (var i in methodArgs) {
+            writer.startElement('param');
+            this._generateArgumentBody(writer, methodArgs[i]);
+            writer.endElement('param');
+        }
+        writer.endElement('params');
+
+        writer.endElement('methodCall');
+    },
+
+    /* Write out a XML-RPC parameter value */
+    _generateArgumentBody: function(writer, obj) {
+        writer.startElement('value');
+        var sType = this._typeOf(obj);
+        switch (sType) {
+            case 'PRUint8':
+            case 'PRUint16':
+            case 'PRInt16':
+            case 'PRInt32':
+                obj=obj.QueryInterface(Components.interfaces['nsISupports' +
+                    sType]);
+                writer.startElement('i4');
+                writer.write(obj.toString());
+                writer.endElement('i4');
+                break;
+
+            case 'PRBool':
+                obj=obj.QueryInterface(Components.interfaces.nsISupportsPRBool);
+                writer.startElement('boolean');
+                writer.write(obj.data ? '1' : '0');
+                writer.endElement('boolean');
+                break;
+
+            case 'Char':
+            case 'String':
+                obj=obj.QueryInterface(Components.interfaces['nsISupports' +
+                    sType]);
+                writer.startElement('string');
+                writer.write(obj.toString());
+                writer.endElement('string');
+                break;
+
+            case 'Float':
+            case 'Double':
+                obj=obj.QueryInterface(Components.interfaces['nsISupports' +
+                    sType]);
+                writer.startElement('double');
+                writer.write(obj.toString());
+                writer.endElement('double');
+                break;
+
+            case 'PRTime':
+                obj = obj.QueryInterface(
+                    Components.interfaces.nsISupportsPRTime);
+                var date = new Date(obj.data)
+                writer.startElement('dateTime.iso8601');
+                writer.write(iso8601Format(date));
+                writer.endElement('dateTime.iso8601');
+                break;
+                
+            case 'InputStream':
+                obj = obj.QueryInterface(Components.interfaces.nsIInputStream);
+                obj = toScriptableStream(obj);
+                writer.startElement('base64');
+                streamToBase64(obj, writer);
+                writer.endElement('base64');
+                break;
+            
+            case 'Array':
+                obj = obj.QueryInterface(
+                    Components.interfaces.nsISupportsArray);
+                writer.startElement('array');
+                writer.startElement('data');
+                for (var i = 0; i < obj.Count(); i++)
+                    this._generateArgumentBody(writer, obj.GetElementAt(i));
+                writer.endElement('data');
+                writer.endElement('array');
+                break;
+
+            case 'Dictionary':
+                obj = obj.QueryInterface(Components.interfaces.nsIDictionary);
+                writer.startElement('struct');
+                var keys = obj.getKeys({});
+                for (var k in keys) {
+                    writer.startElement('member');
+                    writer.startElement('name');
+                    writer.write(keys[k]);
+                    writer.endElement('name');
+                    this._generateArgumentBody(writer, obj.getValue(keys[k]));
+                    writer.endElement('member');
+                }
+                writer.endElement('struct');
+                break;
+
+            default:
+                throw Components.Exception('Unsupported argument', null, null,
+                    obj);
+        }
+
+        writer.endElement('value');
+    },
+
+    /* Determine type of a nsISupports primitive, array or dictionary. */
+    _typeOf: function(obj) {
+        // XPConnect alows JS to pass in anything, because we are a regular
+        // JS object to it. So we have to test rigorously.
+        if (typeof obj != 'object') return 'Unknown';
+
+        // Anything else not nsISupports is not allowed.
+        if (typeof obj.QueryInterface != 'function') return 'Unknown';
+
+        // Now we will have to eliminate by trying all possebilities.
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsPRUint8);
+            return 'PRUint8';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsPRUint16);
+            return 'PRUint16';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsPRInt16);
+            return 'PRInt16';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsPRInt32);
+            return 'PRInt32';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsPRBool);
+            return 'PRBool';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsChar);
+            return 'Char';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsString);
+            return 'String';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsFloat);
+            return 'Float';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsDouble);
+            return 'Double';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsPRTime);
+            return 'PRTime';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsIInputStream);
+            return 'InputStream';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsISupportsArray);
+            return 'Array';
+        } catch(e) {}
+        
+        try {
+            obj.QueryInterface(Components.interfaces.nsIDictionary);
+            return 'Dictionary';
+        } catch(e) {}
+        
+        // Not a supported type
+        return 'Unknown';
+    },
+
+    // Response parsing state
+    _valueStack: [],
+    _currValue: null,
+    _cdata: null,
+
+    /* SAX documentHandler interface (well, sorta) */
+    characters: function(chars) {
+        if (DEBUGPARSE) debug('character data: ' + chars);
+        if (this._cdata == null) return;
+        this._cdata += chars;
+    },
+
+    startElement: function(name) {
+        if (DEBUGPARSE) debug('Start element ' + name);
+        switch (name) {
+            case 'fault':
+                this._foundFault = true;
+                break;
+
+            case 'value':
+                var v

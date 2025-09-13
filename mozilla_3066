@@ -1,0 +1,230 @@
+ looparrowleft '&#x21AB;'>
+<!ENTITY looparrowright '&#x21AC;'>  <!ENTITY rarrlp '&#x21AC;'>
+<!ENTITY harrw '&#x21AD;'>  <!ENTITY leftrightsquigarrow '&#x21AD;'>
+<!ENTITY nharr '&#x21AE;'>  <!ENTITY nleftrightarrow '&#x21AE;'>
+<!ENTITY Lsh '&#x21B0;'>  <!ENTITY lsh '&#x21B0;'>
+<!ENTITY Rsh '&#x21B1;'>  <!ENTITY rsh '&#x21B1;'>
+<!ENTITY ldsh '&#x21B2;'>
+<!ENTITY rdsh '&#x21B3;'>
+<!ENTITY crarr '&#x21B5;'>
+<!ENTITY cularr '&#x21B6;'>  <!ENTITY curvearrowleft '&#x21B6;'>
+<!ENTITY curarr '&#x21B7;'>  <!ENTITY curvearrowright '&#x21B7;'>
+<!ENTITY circlearrowleft '&#x21BA;'>  <!ENTITY olarr '&#x21BA;'>
+<!ENTITY circlearrowright '&#x21BB;'>  <!ENTITY orarr '&#x21BB;'>
+<!ENTITY LeftVector '&#x21BC;'>  <!ENTITY leftharpoonup '&#x21BC;'>  <!ENTITY lharu '&#x21BC;'>
+<!ENTITY DownLeftVector '&#x21BD;'>  <!ENTITY leftharpoondown '&#x21BD;'>  <!ENTITY lhard '&#x21BD;'>
+<!ENTITY RightUpVector '&#x21BE;'>  <!ENTITY uharr '&#x21BE;'>  <!ENTITY upharpoonright '&#x21BE;'>
+<!ENTITY LeftUpVector '&#x21BF;'>  <!ENTITY uharl '&#x21BF;'>  <!ENTITY upharpoonleft '&#x21BF;'>
+<!ENTITY RightVector '&#x21C0;'>  <!ENTITY rharu '&#x21C0;'>  <!ENTITY rightharpoonup '&#x21C0;'>
+<!ENTITY DownRightVector '&#x21C1;'>  <!ENTITY rhard '&#x21C1;'>  <!ENTITY rightharpoondown '&#x21C1;'>
+<!ENTITY RightDownVector '&#x21C2;'>  <!ENTITY dharr '&#x21C2;'>  <!ENTITY downharpoonright '&#x21C2;'>
+<!ENTITY LeftDownVector '&#x21C3;'>  <!ENTITY dharl '&#x21C3;'>  <!ENTITY downharpoonleft '&#x21C3;'>
+<!ENTITY RightArrowLeftArrow '&#x21C4;'>  <!ENTITY rightleftarrows '&#x21C4;'>  <!ENTITY rlarr '&#x21C4;'>
+<!ENTITY UpArrowDownArrow '&#x21C5;'>  <!ENTITY udarr '&#x21C5;'>
+<!ENTITY LeftArrowRightArrow '&#x21C6;'>  <!ENTITY leftrightarrows '&#x21C6;'>  <!ENTITY lrarr '&#x21C6;'>
+<!ENTITY leftleftarrows '&#x21C7;'>  <!ENTITY llarr '&#x21C7;'>
+<!ENTITY upuparrows '&#x21C8;'>  <!ENTITY uuarr '&#x21C8;'>
+<!ENTITY rightrightarrows '&#x21C9;'>  <!ENTITY rrarr '&#x21C9;'>
+<!ENTITY ddarr '&#x21CA;'>  <!ENTITY downdownarrows '&#x21CA;'>
+<!ENTITY ReverseEquilibrium '&#x21CB;'>  <!ENTITY leftrightharpoons '&#x21CB;'>  <!ENTITY lrhar '&#x21CB;'>
+<!ENTITY Equilibrium '&#x21CC;'>  <!ENTITY rightleftharpoons '&#x21CC;'>  <!ENTITY rlhar '&#x21CC;'>
+<!ENTITY nLeftarrow '&#x21CD;'>  <!ENTITY nlArr '&#x21CD;'>  <!ENTITY nvlArr '&#x21CD;'>
+<!ENTITY nLeftrightarrow '&#x21CE;'>  <!ENTITY nhArr '&#x21CE;'>  <!ENTITY nvHarr '&#x21CE;'>
+<!ENTITY nRightarrow '&#x21CF;'>  <!ENTITY nrArr '&#x21CF;'>  <!ENTITY nvrArr '&#x21CF;'>
+<!ENTITY DoubleLeftArrow '&#x21D0;'>  <!ENTITY Leftarrow '&#x21D0;'>  <!ENTITY lArr '&#x21D0;'>
+<!ENTITY DoubleUpArrow '&#x21D1;'>  <!ENTITY Uparrow '&#x21D1;'>  <!ENTITY uArr '&#x21D1;'>
+<!ENTITY DoubleRightArrow '&#x21D2;'>  <!ENTITY Implies '&#x21D2;'>  <!ENTITY Rightarrow '&#x21D2;'>  <!ENTITY rArr '&#x21D2;'>
+<!ENTITY DoubleDownArrow '&#x21D3;'>  <!ENTITY Downarrow '&#x21D3;'>  <!ENTITY dArr '&#x21D3;'>
+<!ENTITY DoubleLeftRightArrow '&#x21D4;'>  <!ENTITY Leftrightarrow '&#x21D4;'>  <!ENTITY hArr '&#x21D4;'>  <!ENTITY iff '&#x21D4;'>
+<!ENTITY DoubleUpDownArrow '&#x21D5;'>  <!ENTITY Updownarrow '&#x21D5;'>  <!ENTITY vArr '&#x21D5;'>
+<!ENTITY nwArr '&#x21D6;'>
+<!ENTITY neArr '&#x21D7;'>
+<!ENTITY seArr '&#x21D8;'>
+<!ENTITY swArr '&#x21D9;'>
+<!ENTITY Lleftarrow '&#x21DA;'>  <!ENTITY lAarr '&#x21DA;'>
+<!ENTITY Rrightarrow '&#x21DB;'>  <!ENTITY rAarr '&#x21DB;'>
+<!ENTITY zigrarr '&#x21DD;'>
+<!ENTITY LeftArrowBar '&#x21E4;'>  <!ENTITY larrb '&#x21E4;'>
+<!ENTITY RightArrowBar '&#x21E5;'>  <!ENTITY rarrb '&#x21E5;'>
+<!ENTITY DownArrowUpArrow '&#x21F5;'>  <!ENTITY duarr '&#x21F5;'>
+<!ENTITY loarr '&#x21FD;'>
+<!ENTITY roarr '&#x21FE;'>
+<!ENTITY hoarr '&#x21FF;'>
+<!ENTITY ForAll '&#x2200;'>  <!ENTITY forall '&#x2200;'>
+<!ENTITY comp '&#x2201;'>  <!ENTITY complement '&#x2201;'>
+<!ENTITY PartialD '&#x2202;'>  <!ENTITY part '&#x2202;'>
+<!ENTITY npart '&#xEEFA;'>
+<!ENTITY Exists '&#x2203;'>  <!ENTITY exist '&#x2203;'>
+<!ENTITY NotExists '&#x2204;'>  <!ENTITY nexist '&#x2204;'>  <!ENTITY nexists '&#x2204;'>
+<!ENTITY empty '&#x2205;'>  <!ENTITY emptyv '&#x2205;'>  <!ENTITY varnothing '&#x2205;'>
+<!ENTITY empty '&#xEEFB;'>  <!ENTITY emptyset '&#xEEFB;'>
+<!ENTITY Del '&#x2207;'>  <!ENTITY nabla '&#x2207;'>
+<!ENTITY Element '&#x2208;'>  <!ENTITY in '&#x2208;'>  <!ENTITY isin '&#x2208;'>  <!ENTITY isinv '&#x2208;'>
+<!ENTITY NotElement '&#x2209;'>  <!ENTITY notin '&#x2209;'>
+<!ENTITY notinva '&#xEEFC;'>
+<!ENTITY ReverseElement '&#x220B;'>  <!ENTITY SuchThat '&#x220B;'>  <!ENTITY ni '&#x220B;'>  <!ENTITY niv '&#x220B;'>
+<!ENTITY NotReverseElement '&#x220C;'>  <!ENTITY notni '&#x220C;'>  <!ENTITY notniva '&#x220C;'>
+<!ENTITY Product '&#x220F;'>  <!ENTITY prod '&#x220F;'>
+<!ENTITY Coproduct '&#x2210;'>  <!ENTITY coprod '&#x2210;'>
+<!ENTITY Sum '&#x2211;'>  <!ENTITY sum '&#x2211;'>
+<!ENTITY minus '&#x2212;'>
+<!ENTITY MinusPlus '&#x2213;'>  <!ENTITY mnplus '&#x2213;'>  <!ENTITY mp '&#x2213;'>
+<!ENTITY dotplus '&#x2214;'>  <!ENTITY plusdo '&#x2214;'>
+<!ENTITY Backslash '&#x2216;'>  <!ENTITY setminus '&#x2216;'>  <!ENTITY setmn '&#x2216;'>
+<!ENTITY smallsetminus '&#xEEFD;'>  <!ENTITY ssetmn '&#xEEFD;'>
+<!ENTITY lowast '&#x2217;'>
+<!ENTITY SmallCircle '&#x2218;'>  <!ENTITY compfn '&#x2218;'>
+<!ENTITY Sqrt '&#x221A;'>  <!ENTITY radic '&#x221A;'>
+<!ENTITY Proportional '&#x221D;'>  <!ENTITY prop '&#x221D;'>  <!ENTITY propto '&#x221D;'>  <!ENTITY varpropto '&#x221D;'>  <!ENTITY vprop '&#x221D;'>
+<!ENTITY infin '&#x221E;'>
+<!ENTITY angrt '&#x221F;'>
+<!ENTITY ang '&#x2220;'>  <!ENTITY angle '&#x2220;'>
+<!ENTITY nang '&#xEEFE;'>
+<!ENTITY angmsd '&#x2221;'>  <!ENTITY measuredangle '&#x2221;'>
+<!ENTITY angsph '&#x2222;'>
+<!ENTITY VerticalBar '&#x2223;'>  <!ENTITY mid '&#x2223;'>
+<!ENTITY shortmid '&#xEEFF;'>  <!ENTITY smid '&#xEEFF;'>
+<!ENTITY NotVerticalBar '&#x2224;'>  <!ENTITY nmid '&#x2224;'>
+<!ENTITY nshortmid '&#xEF00;'>  <!ENTITY nsmid '&#xEF00;'>
+<!ENTITY DoubleVerticalBar '&#x2225;'>  <!ENTITY par '&#x2225;'>  <!ENTITY parallel '&#x2225;'>
+<!ENTITY parsl '&#xEF01;'>  <!ENTITY shortparallel '&#xEF01;'>  <!ENTITY spar '&#xEF01;'>
+<!ENTITY nparsl '&#xEF02;'>
+<!ENTITY NotDoubleVerticalBar '&#x2226;'>  <!ENTITY npar '&#x2226;'>  <!ENTITY nparallel '&#x2226;'>
+<!ENTITY nshortparallel '&#xEF03;'>  <!ENTITY nspar '&#xEF03;'>
+<!ENTITY and '&#x2227;'>  <!ENTITY wedge '&#x2227;'>
+<!ENTITY or '&#x2228;'>  <!ENTITY vee '&#x2228;'>
+<!ENTITY cap '&#x2229;'>
+<!ENTITY caps '&#xEF04;'>
+<!ENTITY cup '&#x222A;'>
+<!ENTITY cups '&#xEF05;'>
+<!ENTITY Integral '&#x222B;'>  <!ENTITY int '&#x222B;'>
+<!ENTITY Int '&#x222C;'>
+<!ENTITY iiint '&#x222D;'>  <!ENTITY tint '&#x222D;'>
+<!ENTITY ContourIntegral '&#x222E;'>  <!ENTITY conint '&#x222E;'>  <!ENTITY oint '&#x222E;'>
+<!ENTITY Conint '&#x222F;'>  <!ENTITY DoubleContourIntegral '&#x222F;'>
+<!ENTITY Cconint '&#x2230;'>
+<!ENTITY cwint '&#x2231;'>
+<!ENTITY ClockwiseContourIntegral '&#x2232;'>  <!ENTITY cwconint '&#x2232;'>
+<!ENTITY CounterClockwiseContourIntegral '&#x2233;'>  <!ENTITY awconint '&#x2233;'>
+<!ENTITY Therefore '&#x2234;'>  <!ENTITY there4 '&#x2234;'>  <!ENTITY therefore '&#x2234;'>
+<!ENTITY Because '&#x2235;'>  <!ENTITY becaus '&#x2235;'>  <!ENTITY because '&#x2235;'>
+<!ENTITY ratio '&#x2236;'>
+<!ENTITY Colon '&#x2237;'>  <!ENTITY Proportion '&#x2237;'>
+<!ENTITY dotminus '&#x2238;'>  <!ENTITY minusd '&#x2238;'>
+<!ENTITY mDDot '&#x223A;'>
+<!ENTITY homtht '&#x223B;'>
+<!ENTITY Tilde '&#x223C;'>  <!ENTITY sim '&#x223C;'>
+<!ENTITY thicksim '&#xEF06;'>  <!ENTITY thksim '&#xEF06;'>
+<!ENTITY backsim '&#x223D;'>  <!ENTITY bsim '&#x223D;'>
+<!ENTITY mstpos '&#x223E;'>
+<!ENTITY acd '&#x223F;'>
+<!ENTITY VerticalTilde '&#x2240;'>  <!ENTITY wr '&#x2240;'>  <!ENTITY wreath '&#x2240;'>
+<!ENTITY NotTilde '&#x2241;'>  <!ENTITY nsim '&#x2241;'>
+<!ENTITY nvsim '&#xEF07;'>
+<!ENTITY EqualTilde '&#x2242;'>  <!ENTITY eqsim '&#x2242;'>  <!ENTITY esim '&#x2242;'>
+<!ENTITY NotEqualTilde '&#xEF08;'>  <!ENTITY nesim '&#xEF08;'>
+<!ENTITY TildeEqual '&#x2243;'>  <!ENTITY sime '&#x2243;'>  <!ENTITY simeq '&#x2243;'>
+<!ENTITY NotTildeEqual '&#x2244;'>  <!ENTITY nsime '&#x2244;'>  <!ENTITY nsimeq '&#x2244;'>
+<!ENTITY TildeFullEqual '&#x2245;'>  <!ENTITY cong '&#x2245;'>
+<!ENTITY simne '&#x2246;'>
+<!ENTITY NotTildeFullEqual '&#x2247;'>  <!ENTITY ncong '&#x2247;'>
+<!ENTITY TildeTilde '&#x2248;'>  <!ENTITY ap '&#x2248;'>  <!ENTITY approx '&#x2248;'>  <!ENTITY asymp '&#x2248;'>
+<!ENTITY thickapprox '&#xEF09;'>  <!ENTITY thkap '&#xEF09;'>
+<!ENTITY NotTildeTilde '&#x2249;'>  <!ENTITY nap '&#x2249;'>  <!ENTITY napprox '&#x2249;'>
+<!ENTITY nvap '&#xEF0A;'>
+<!ENTITY apE '&#x224A;'>  <!ENTITY ape '&#x224A;'>  <!ENTITY approxeq '&#x224A;'>
+<!ENTITY apid '&#x224B;'>
+<!ENTITY napid '&#xEF0B;'>
+<!ENTITY backcong '&#x224C;'>  <!ENTITY bcong '&#x224C;'>
+<!ENTITY CupCap '&#x224D;'>  <!ENTITY asymp '&#x224D;'>
+<!ENTITY Bumpeq '&#x224E;'>  <!ENTITY HumpDownHump '&#x224E;'>  <!ENTITY bump '&#x224E;'>
+<!ENTITY NotHumpDownHump '&#xEF0C;'>  <!ENTITY nbump '&#xEF0C;'>
+<!ENTITY HumpEqual '&#x224F;'>  <!ENTITY bumpe '&#x224F;'>  <!ENTITY bumpeq '&#x224F;'>
+<!ENTITY NotHumpEqual '&#xEF0D;'>  <!ENTITY nbumpe '&#xEF0D;'>
+<!ENTITY DotEqual '&#x2250;'>  <!ENTITY doteq '&#x2250;'>  <!ENTITY esdot '&#x2250;'>
+<!ENTITY doteqdot '&#x2251;'>  <!ENTITY eDot '&#x2251;'>
+<!ENTITY efDot '&#x2252;'>  <!ENTITY fallingdotseq '&#x2252;'>
+<!ENTITY erDot '&#x2253;'>  <!ENTITY risingdotseq '&#x2253;'>
+<!ENTITY Assign '&#x2254;'>  <!ENTITY colone '&#x2254;'>  <!ENTITY coloneq '&#x2254;'>
+<!ENTITY ecolon '&#x2255;'>  <!ENTITY eqcolon '&#x2255;'>
+<!ENTITY ecir '&#x2256;'>  <!ENTITY eqcirc '&#x2256;'>
+<!ENTITY circeq '&#x2257;'>  <!ENTITY cire '&#x2257;'>
+<!ENTITY wedgeq '&#x2259;'>
+<!ENTITY veeeq '&#x225A;'>
+<!ENTITY easter '&#x225B;'>
+<!ENTITY triangleq '&#x225C;'>  <!ENTITY trie '&#x225C;'>
+<!ENTITY equest '&#x225F;'>  <!ENTITY questeq '&#x225F;'>
+<!ENTITY NotEqual '&#x2260;'>  <!ENTITY ne '&#x2260;'>
+<!ENTITY nedot '&#xEF0E;'>
+<!ENTITY Congruent '&#x2261;'>  <!ENTITY equiv '&#x2261;'>
+<!ENTITY bnequiv '&#xEF0F;'>
+<!ENTITY NotCongruent '&#x2262;'>  <!ENTITY nequiv '&#x2262;'>
+<!ENTITY le '&#x2264;'>  <!ENTITY leq '&#x2264;'>
+<!ENTITY GreaterEqual '&#x2265;'>  <!ENTITY ge '&#x2265;'>  <!ENTITY geq '&#x2265;'>
+<!ENTITY LessFullEqual '&#x2266;'>  <!ENTITY lE '&#x2266;'>  <!ENTITY leqq '&#x2266;'>
+<!ENTITY GreaterFullEqual '&#x2267;'>  <!ENTITY gE '&#x2267;'>  <!ENTITY geqq '&#x2267;'>
+<!ENTITY lnE '&#x2268;'>  <!ENTITY lne '&#x2268;'>  <!ENTITY lneq '&#x2268;'>  <!ENTITY lneqq '&#x2268;'>
+<!ENTITY lvertneqq '&#xEF10;'>  <!ENTITY lvnE '&#xEF10;'>
+<!ENTITY gnE '&#x2269;'>  <!ENTITY gne '&#x2269;'>  <!ENTITY gneq '&#x2269;'>  <!ENTITY gneqq '&#x2269;'>
+<!ENTITY gvertneqq '&#xEF11;'>  <!ENTITY gvnE '&#xEF11;'>
+<!ENTITY Lt '&#x226A;'>  <!ENTITY NestedLessLess '&#x226A;'>  <!ENTITY ll '&#x226A;'>
+<!ENTITY nLt '&#xEF12;'>
+<!ENTITY NotLessLess '&#xEF13;'>  <!ENTITY nLtv '&#xEF13;'>
+<!ENTITY Gt '&#x226B;'>  <!ENTITY NestedGreaterGreater '&#x226B;'>  <!ENTITY gg '&#x226B;'>
+<!ENTITY nGt '&#xEF14;'>
+<!ENTITY NotGreaterGreater '&#xEF15;'>  <!ENTITY nGtv '&#xEF15;'>
+<!ENTITY between '&#x226C;'>  <!ENTITY twixt '&#x226C;'>
+<!ENTITY NotCupCap '&#x226D;'>
+<!ENTITY NotLess '&#x226E;'>  <!ENTITY nless '&#x226E;'>  <!ENTITY nlt '&#x226E;'>  <!ENTITY nvlt '&#x226E;'>
+<!ENTITY NotGreater '&#x226F;'>  <!ENTITY ngt '&#x226F;'>  <!ENTITY ngtr '&#x226F;'>  <!ENTITY nvgt '&#x226F;'>
+<!ENTITY NotGreaterFullEqual '&#x2270;'>  <!ENTITY NotLessSlantEqual '&#x2270;'>  <!ENTITY nlE '&#x2270;'>  <!ENTITY nleqq '&#x2270;'>  <!ENTITY nleqslant '&#x2270;'>  <!ENTITY nles '&#x2270;'>  <!ENTITY nvle '&#x2270;'>
+<!ENTITY NotLessEqual '&#xEF16;'>  <!ENTITY nle '&#xEF16;'>  <!ENTITY nleq '&#xEF16;'>
+<!ENTITY NotGreaterSlantEqual '&#x2271;'>  <!ENTITY ngE '&#x2271;'>  <!ENTITY ngeqq '&#x2271;'>  <!ENTITY ngeqslant '&#x2271;'>  <!ENTITY nges '&#x2271;'>  <!ENTITY nvge '&#x2271;'>
+<!ENTITY NotGreaterEqual '&#xEF17;'>  <!ENTITY nge '&#xEF17;'>  <!ENTITY ngeq '&#xEF17;'>
+<!ENTITY LessTilde '&#x2272;'>  <!ENTITY lap '&#x2272;'>  <!ENTITY lessapprox '&#x2272;'>  <!ENTITY lesssim '&#x2272;'>  <!ENTITY lsim '&#x2272;'>
+<!ENTITY GreaterTilde '&#x2273;'>  <!ENTITY gap '&#x2273;'>  <!ENTITY gsim '&#x2273;'>  <!ENTITY gtrapprox '&#x2273;'>  <!ENTITY gtrsim '&#x2273;'>
+<!ENTITY NotLessTilde '&#x2274;'>  <!ENTITY nlsim '&#x2274;'>
+<!ENTITY NotGreaterTilde '&#x2275;'>  <!ENTITY ngsim '&#x2275;'>
+<!ENTITY LessGreater '&#x2276;'>  <!ENTITY lessgtr '&#x2276;'>  <!ENTITY lg '&#x2276;'>
+<!ENTITY GreaterLess '&#x2277;'>  <!ENTITY gl '&#x2277;'>  <!ENTITY gtrless '&#x2277;'>
+<!ENTITY NotLessGreater '&#x2278;'>  <!ENTITY ntlg '&#x2278;'>
+<!ENTITY NotGreaterLess '&#x2279;'>  <!ENTITY ntgl '&#x2279;'>
+<!ENTITY Precedes '&#x227A;'>  <!ENTITY pr '&#x227A;'>  <!ENTITY prec '&#x227A;'>
+<!ENTITY Succeeds '&#x227B;'>  <!ENTITY sc '&#x227B;'>  <!ENTITY succ '&#x227B;'>
+<!ENTITY PrecedesSlantEqual '&#x227C;'>  <!ENTITY prcue '&#x227C;'>  <!ENTITY preccurlyeq '&#x227C;'>
+<!ENTITY SucceedsEqual '&#x227D;'>  <!ENTITY SucceedsSlantEqual '&#x227D;'>  <!ENTITY sccue '&#x227D;'>  <!ENTITY sce '&#x227D;'>  <!ENTITY succcurlyeq '&#x227D;'>  <!ENTITY succeq '&#x227D;'>
+<!ENTITY PrecedesTilde '&#x227E;'>  <!ENTITY prap '&#x227E;'>  <!ENTITY precapprox '&#x227E;'>  <!ENTITY precsim '&#x227E;'>  <!ENTITY prsim '&#x227E;'>  <!ENTITY scE '&#x227E;'>
+<!ENTITY SucceedsTilde '&#x227F;'>  <!ENTITY scap '&#x227F;'>  <!ENTITY scsim '&#x227F;'>  <!ENTITY succapprox '&#x227F;'>  <!ENTITY succsim '&#x227F;'>
+<!ENTITY NotSucceedsTilde '&#xEF18;'>
+<!ENTITY NotPrecedes '&#x2280;'>  <!ENTITY npr '&#x2280;'>  <!ENTITY nprec '&#x2280;'>
+<!ENTITY NotSucceeds '&#x2281;'>  <!ENTITY nsc '&#x2281;'>  <!ENTITY nsucc '&#x2281;'>
+<!ENTITY sub '&#x2282;'>  <!ENTITY subset '&#x2282;'>
+<!ENTITY Superset '&#x2283;'>  <!ENTITY sup '&#x2283;'>  <!ENTITY supset '&#x2283;'>
+<!ENTITY suphsol '&#xEF19;'>
+<!ENTITY NotSubset '&#x2284;'>  <!ENTITY nsub '&#x2284;'>  <!ENTITY nsubset '&#x2284;'>  <!ENTITY vnsub '&#x2284;'>
+<!ENTITY NotSuperset '&#x2285;'>  <!ENTITY nsup '&#x2285;'>  <!ENTITY nsupset '&#x2285;'>  <!ENTITY vnsup '&#x2285;'>
+<!ENTITY SubsetEqual '&#x2286;'>  <!ENTITY subE '&#x2286;'>  <!ENTITY sube '&#x2286;'>  <!ENTITY subseteq '&#x2286;'>  <!ENTITY subseteqq '&#x2286;'>
+<!ENTITY SupersetEqual '&#x2287;'>  <!ENTITY supE '&#x2287;'>  <!ENTITY supe '&#x2287;'>  <!ENTITY supseteq '&#x2287;'>  <!ENTITY supseteqq '&#x2287;'>
+<!ENTITY NotSubsetEqual '&#x2288;'>  <!ENTITY nsubE '&#x2288;'>  <!ENTITY nsube '&#x2288;'>  <!ENTITY nsubseteq '&#x2288;'>  <!ENTITY nsubseteqq '&#x2288;'>
+<!ENTITY NotSupersetEqual '&#x2289;'>  <!ENTITY nsupE '&#x2289;'>  <!ENTITY nsupe '&#x2289;'>  <!ENTITY nsupseteq '&#x2289;'>  <!ENTITY nsupseteqq '&#x2289;'>
+<!ENTITY subnE '&#x228A;'>  <!ENTITY subne '&#x228A;'>  <!ENTITY subsetneq '&#x228A;'>  <!ENTITY subsetneqq '&#x228A;'>
+<!ENTITY varsubsetneq '&#xEF1A;'>  <!ENTITY varsubsetneqq '&#xEF1A;'>  <!ENTITY vsubnE '&#xEF1A;'>  <!ENTITY vsubne '&#xEF1A;'>
+<!ENTITY supnE '&#x228B;'>  <!ENTITY supne '&#x228B;'>  <!ENTITY supsetneq '&#x228B;'>  <!ENTITY supsetneqq '&#x228B;'>
+<!ENTITY varsupsetneq '&#xEF1B;'>  <!ENTITY varsupsetneqq '&#xEF1B;'>  <!ENTITY vsupnE '&#xEF1B;'>  <!ENTITY vsupne '&#xEF1B;'>
+<!ENTITY cupdot '&#x228D;'>
+<!ENTITY UnionPlus '&#x228E;'>  <!ENTITY biguplus '&#x228E;'>  <!ENTITY uplus '&#x228E;'>  <!ENTITY xuplus '&#x228E;'>
+<!ENTITY SquareSubset '&#x228F;'>  <!ENTITY sqsub '&#x228F;'>  <!ENTITY sqsubset '&#x228F;'>
+<!ENTITY NotSquareSubset '&#xEF1C;'>
+<!ENTITY SquareSuperset '&#x2290;'>  <!ENTITY sqsup '&#x2290;'>  <!ENTITY sqsupset '&#x2290;'>
+<!ENTITY NotSquareSuperset '&#xEF1D;'>
+<!ENTITY SquareSubsetEqual '&#x2291;'>  <!ENTITY sqsube '&#x2291;'>  <!ENTITY sqsubseteq '&#x2291;'>
+<!ENTITY SquareSupersetEqual '&#x2292;'>  <!ENTITY sqsupe '&#x2292;'>  <!ENTITY sqsupseteq '&#x2292;'>
+<!ENTITY SquareIntersection '&#x2293;'>  <!ENTITY sqcap '&#x2293;'>
+<!ENTITY sqcaps '&#xEF1E;'>
+<!ENTITY SquareUnion '&#x2294;'>  <!ENTITY bigsqcup '&#x2294;'>  <!ENTITY sqcup '&#x2294;'>  <!ENTITY xsqcup '&#x2294;'>
+<!ENTITY sqcups '&#xEF1F;'>
+<!ENTITY CirclePlus '&#x2295;'>  <!ENTITY bigoplus '&#x2295;'>  <!ENTITY oplus '&#x2295;'>  <!ENTITY xoplus '&#x2295;'>
+<!ENTITY CircleMinus '&#x2296;'>  <!ENTITY ominus '&#x2296;'>
+<!ENTITY CircleTimes '&#x2297;'>  <!ENTITY bigotimes '&#x2297;'>  <!ENTITY otimes '&#x2297;'>  <!ENTITY xotime '&#x2297;'>
+<!ENTITY osol '&#x2298;'>
+<!ENTITY CircleDot '&#x2299;'>  
